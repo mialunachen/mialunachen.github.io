@@ -1,4 +1,9 @@
-/* Portfolio pages (content/portfolio). Colors follow the theme's Tailwind zinc/blue palette. */
+/*
+  Portfolio (content/portfolio): one continuous scroll of 16:9 slides.
+  On screens >= 768px every size is relative to the slide width (cqw / em), so a slide looks the same on screen
+  and when printed one-per-page to a 13.333 x 7.5 in (PowerPoint widescreen) PDF. On phones slides stack naturally.
+  Colors follow the theme's Tailwind zinc/blue palette.
+*/
 .pf {
   --pf-ink: #18181b;
   --pf-text: #3f3f46;
@@ -6,152 +11,306 @@
   --pf-line: #e4e4e7;
   --pf-soft: #f4f4f5;
   --pf-accent-soft: #dbeafe;
-  padding: 3.5rem 0 4.5rem;
+  padding: 2rem 0 4rem;
   color: var(--pf-ink);
 }
 
+.pf-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .75rem 1rem;
+  margin-bottom: 1.5rem;
+  font-size: .875rem;
+  color: var(--pf-muted);
+}
+.pf-button {
+  padding: .5rem 1.25rem;
+  border: 1px solid var(--pf-line);
+  border-radius: 9999px;
+  background: var(--pf-soft);
+  font-weight: 600;
+  color: var(--pf-ink);
+  cursor: pointer;
+}
+.pf-button:hover { background: var(--pf-accent-soft); }
+
+.pf-deck { container-type: inline-size; counter-reset: pf-slide; }
+
+/* ---- Slide frame ---- */
+.pf-slide {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 1.5rem;
+  padding: 1.5rem;
+  border: 1px solid var(--pf-line);
+  border-radius: 1rem;
+  background: #fff;
+  font-size: 15px;
+  line-height: 1.5;
+  counter-increment: pf-slide;
+  scroll-margin-top: 1.5rem;
+}
+.pf-slide-foot { display: none; }
+
+@media print, (min-width: 768px) {
+  .pf-slide {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    margin-bottom: 2.5cqw;
+    padding: 3.2cqw 4cqw 4.4cqw;
+    border-radius: 1.2cqw;
+    box-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 .8cqw 2.4cqw rgb(0 0 0 / .06);
+    font-size: 1.3cqw;
+  }
+  .pf-slide-foot {
+    position: absolute;
+    right: 4cqw;
+    bottom: 1.5cqw;
+    left: 4cqw;
+    display: flex;
+    justify-content: space-between;
+    font-size: .62em;
+    color: var(--pf-muted);
+  }
+  .pf-slide-num::after { content: counter(pf-slide); }
+}
+
+/* ---- Type ---- */
 .pf-eyebrow {
-  margin-bottom: .75rem;
-  font-size: .8125rem;
+  margin-bottom: .6em;
+  font-size: .72em;
   font-weight: 600;
   letter-spacing: .08em;
   text-transform: uppercase;
   color: var(--pf-muted);
 }
-
-.pf-chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pf-slide h2 { font-size: 2.2em; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; }
+.pf-slide h3 { font-size: 1.7em; font-weight: 700; line-height: 1.15; letter-spacing: -.01em; }
+.pf-slide a:not(.pf-card) { text-decoration: underline; text-underline-offset: .15em; }
+.pf-slide strong { color: var(--pf-ink); }
+.pf-label {
+  margin: 1.1em 0 .4em;
+  font-size: .72em;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--pf-muted);
+}
+.pf-list { padding-left: 1.2em; list-style: disc; font-size: .9em; color: var(--pf-text); }
+.pf-list li + li { margin-top: .3em; }
+.pf-chips { display: flex; flex-wrap: wrap; gap: .4em; }
 .pf-chips li {
-  padding: .25rem .75rem;
+  padding: .2em .8em;
   border: 1px solid var(--pf-line);
   border-radius: 9999px;
-  background: #fff;
-  font-size: .8125rem;
+  background: var(--pf-soft);
   font-weight: 600;
 }
 
-/* ---- Cover page ---- */
-.pf-cover {
-  display: grid;
-  gap: 2rem;
-  margin-bottom: 3rem;
-  padding-bottom: 3rem;
-  border-bottom: 1px solid var(--pf-line);
+/* ---- Cover slide ---- */
+.pf-cover { justify-content: center; gap: 1.5rem; }
+.pf-cover h1 { font-size: 2.6em; font-weight: 700; line-height: 1; letter-spacing: -.03em; }
+.pf-lede { margin-top: .5em; font-size: 1.3em; color: var(--pf-text); }
+.pf-contact { display: flex; flex-wrap: wrap; gap: .4em 1.4em; margin-top: 1.4em; font-weight: 600; }
+.pf-intro { font-size: 1.05em; line-height: 1.65; color: var(--pf-text); }
+.pf-intro > * + * { margin-top: .8em; }
+@media print, (min-width: 768px) {
+  .pf-cover {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    align-items: center;
+    gap: 4em;
+    padding: 4em 5em;
+  }
+  .pf-cover h1 { font-size: 4.2em; }
 }
-.pf-cover h1 { font-size: clamp(2.5rem, 6vw, 4rem); font-weight: 700; line-height: 1.05; letter-spacing: -.02em; }
-.pf-lede { margin-top: 1rem; font-size: 1.25rem; color: var(--pf-text); }
-.pf-contact { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin-top: 1.5rem; font-weight: 600; }
-.pf-contact a, .pf-intro a { text-decoration: underline; text-underline-offset: 3px; }
-.pf-intro { font-size: 1.0625rem; line-height: 1.7; color: var(--pf-text); }
-.pf-intro p + p { margin-top: 1rem; }
 
-.pf-grid { display: grid; gap: 2rem; }
+/* ---- Contents slide ---- */
+.pf-slide-head { margin-bottom: 1.2em; }
+.pf-index-grid { display: grid; gap: 1.2em; }
 .pf-card {
-  display: block;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
-  border-radius: 1.5rem;
+  border-radius: .9em;
   background: var(--pf-soft);
   transition: background-color .2s;
 }
 .pf-card:hover { background: var(--pf-accent-soft); }
 .pf-card-media { aspect-ratio: 4 / 3; overflow: hidden; background: var(--pf-line); }
-.pf-card-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
-.pf-card:hover .pf-card-media img { transform: scale(1.04); }
-.pf-card-media .pf-missing { height: 100%; border-radius: 0; }
-.pf-card-body { padding: 1.5rem 1.5rem 1.75rem; }
-.pf-card h2 { font-size: 1.5rem; font-weight: 700; line-height: 1.25; }
-.pf-card-body > p:not(.pf-eyebrow) { margin-top: .5rem; color: var(--pf-text); }
-.pf-card .pf-chips { margin-top: 1rem; }
-
-@media (min-width: 768px) {
-  .pf-cover { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr); align-items: end; gap: 3rem; }
-  .pf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pf-card-media img { width: 100%; height: 100%; object-fit: cover; }
+.pf-card-media .pf-missing { height: 100%; min-height: 0; border-radius: 0; }
+.pf-card-body { padding: 1em 1.1em 1.2em; }
+.pf-card h4 { font-size: 1.05em; font-weight: 700; line-height: 1.25; }
+.pf-card-body > p:not(.pf-eyebrow) { margin-top: .4em; font-size: .8em; color: var(--pf-text); }
+@media print, (min-width: 768px) {
+  .pf-index-grid { flex: 1 1 auto; min-height: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); align-content: start; }
 }
 
-/* ---- Project page ---- */
-.pf-back { display: inline-block; margin-bottom: 2rem; font-size: .875rem; font-weight: 600; color: var(--pf-muted); }
-.pf-back:hover { color: var(--pf-ink); }
-.pf-head h1 { max-width: 28ch; font-size: clamp(2rem, 4.5vw, 3.25rem); font-weight: 700; line-height: 1.1; letter-spacing: -.02em; }
-.pf-outcome { max-width: 48rem; margin-top: 1.25rem; font-size: 1.25rem; line-height: 1.6; color: var(--pf-text); }
-
-.pf-hero { margin: 2.5rem 0 0; }
-.pf-hero img { width: 100%; max-height: 80vh; object-fit: contain; border-radius: 1.5rem; background: var(--pf-soft); }
-.pf-hero figcaption, .pf-fig figcaption { margin-top: .625rem; font-size: .875rem; line-height: 1.5; color: var(--pf-muted); }
-
-.pf-facts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.25rem 2rem;
-  margin-top: 2.5rem;
-  padding: 1.5rem 0;
+/* ---- Project overview slide ---- */
+.pf-overview { gap: 1.25em; }
+.pf-ov-hero { display: flex; flex-direction: column; min-height: 0; margin: 0; }
+.pf-ov-hero img { width: 100%; height: auto; border-radius: .8em; }
+.pf-outcome { margin-top: .8em; font-size: 1.02em; color: var(--pf-text); }
+.pf-ov-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .8em 2.5em;
+  padding-top: 1em;
   border-top: 1px solid var(--pf-line);
-  border-bottom: 1px solid var(--pf-line);
+  font-size: .8em;
 }
-.pf-facts dt { font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--pf-muted); }
-.pf-facts dd { margin-top: .25rem; font-weight: 600; }
-
-.pf-role { display: grid; gap: 2rem; margin: 2.5rem 0 1rem; }
-.pf-role h2 { margin-bottom: .75rem; font-size: 1.125rem; font-weight: 700; }
-.pf-list { padding-left: 1.25rem; list-style: disc; color: var(--pf-text); }
-.pf-list li + li { margin-top: .5rem; }
-
-@media (min-width: 768px) {
-  .pf-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .pf-role { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 3rem; }
+.pf-facts { display: flex; flex-wrap: wrap; gap: .4em 2.2em; }
+.pf-facts dt { font-size: .85em; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--pf-muted); }
+.pf-facts dd { font-weight: 600; }
+.pf-ov-meta .pf-chips { margin-left: auto; }
+@media print, (min-width: 768px) {
+  .pf-slide.pf-overview {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 1.4em 3em;
+  }
+  .pf-ov-text { grid-column: 1; grid-row: 1; min-height: 0; overflow: hidden; }
+  .pf-ov-hero { grid-column: 2; grid-row: 1; }
+  .pf-ov-meta { grid-column: 1 / -1; grid-row: 2; }
+  .pf-ov-hero img { flex: 1 1 0; min-height: 0; object-fit: contain; border-radius: 0; }
+  .pf-ov-hero.pf-fit-cover img { object-fit: cover; border-radius: .8em; }
 }
 
-/* Body: text stays at a readable width, visuals use the full width */
-.pf-body.prose { max-width: none; }
-.pf-body > :where(p, ul, ol, h2, h3, h4, blockquote, .pf-todo) { max-width: 46rem; }
-.pf-body > h2 { margin-top: 3.5rem; }
+/* ---- Detail slides: text column + visuals ---- */
+.pf-slide-body { display: grid; gap: 1.5em; }
+.pf-text { min-height: 0; color: var(--pf-text); }
+.pf-text > * + * { margin-top: .75em; }
+.pf-text ul, .pf-text ol { padding-left: 1.2em; list-style: disc; }
+.pf-text ol { list-style: decimal; }
+.pf-text li + li { margin-top: .35em; }
+.pf-visuals { display: grid; gap: 1em; min-height: 0; }
+@media print, (min-width: 768px) {
+  .pf-slide-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: "text visuals";
+    gap: 2.5em;
+  }
+  .pf-even .pf-slide-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .pf-slide-body:not(:has(> .pf-text)) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "visuals"; }
+  .pf-slide-body:not(:has(> .pf-visuals)) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "text"; }
+  .pf-text { grid-area: text; overflow: hidden; }
+  .pf-visuals { grid-area: visuals; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .pf-visuals.pf-cols-2, .pf-visuals.pf-cols-3 { grid-auto-flow: row; grid-template-rows: none; grid-auto-rows: minmax(0, 1fr); }
+  .pf-visuals.pf-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pf-visuals.pf-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 
-.pf-fig { margin: 2rem 0; }
-.pf-body .pf-fig img { width: 100%; height: auto; margin: 0; border-radius: 1rem; }
-.pf-row { display: grid; gap: 1rem; margin: 2rem 0; align-items: start; }
-.pf-row .pf-fig { margin: 0; }
-@media (min-width: 768px) {
-  .pf-row { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+/* ---- Figures and videos ---- */
+.pf-fig { display: flex; flex-direction: column; min-width: 0; min-height: 0; margin: 0; }
+.pf-fig img { width: 100%; height: auto; border-radius: .5em; }
+.pf-fig figcaption, .pf-ov-hero figcaption { margin-top: .45em; font-size: .7em; line-height: 1.35; color: var(--pf-muted); }
+@media print, (min-width: 768px) {
+  /* Images keep their natural size, shrinking only to fit, so captions sit right under them */
+  .pf-visuals .pf-fig { justify-content: center; }
+  .pf-visuals .pf-fig img { flex: 0 1 auto; min-height: 0; object-fit: contain; border-radius: 0; }
+  /* fit="cover": photos fill their boxes */
+  .pf-visuals.pf-fit-cover .pf-fig { justify-content: flex-start; }
+  .pf-visuals.pf-fit-cover .pf-fig img { flex: 1 1 0; object-fit: cover; border-radius: .5em; }
+}
+
+.pf-video-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: .5em;
+  background: #000;
+}
+.pf-video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.pf-video-print { display: none; }
+@media print, (min-width: 768px) {
+  .pf-visuals .pf-video-frame { flex: 1 1 0; min-height: 0; aspect-ratio: auto; }
 }
 
 .pf-missing {
   display: flex;
+  flex: 1 1 auto;
   align-items: center;
   justify-content: center;
-  min-height: 12rem;
-  padding: 1rem;
+  min-height: 8em;
+  padding: 1em;
   border: 2px dashed #a1a1aa;
-  border-radius: 1rem;
+  border-radius: .6em;
   background: var(--pf-soft);
+  font-size: .85em;
   font-weight: 600;
   text-align: center;
   color: var(--pf-muted);
 }
-.pf-hero .pf-missing { min-height: 24rem; border-radius: 1.5rem; }
 
-/* Draft notes. Remove every {{< todo >}} before publishing. */
+/* Drafting notes. Remove every {{< todo >}} before publishing. */
 .pf-todo {
-  margin: 1.25rem 0;
-  padding: .75rem 1rem;
-  border-left: 4px solid #f59e0b;
-  border-radius: .5rem;
+  padding: .5em .8em;
+  border-left: .25em solid #f59e0b;
+  border-radius: .4em;
   background: #fffbeb;
-  font-size: .95rem;
+  font-size: .8em;
   color: #78350f;
 }
 .pf-todo::before { content: "To do: "; font-weight: 700; }
-.pf-todo p { display: inline; margin: 0; }
+.pf-todo p { display: inline; }
+.pf-ov-text .pf-todo, .pf-intro .pf-todo { margin-top: .8em; }
 
-.pf-pager {
-  display: grid;
-  gap: 1rem;
-  margin-top: 4rem;
-  padding-top: 2rem;
-  border-top: 1px solid var(--pf-line);
+/* Preview only: flags slides whose content is cut off */
+@media screen {
+  .pf-overflow { outline: 3px solid #ef4444; outline-offset: 3px; }
+  .pf-overflow::before {
+    content: "Too much for one slide: trim the text or split it";
+    position: absolute;
+    top: .8em;
+    right: 1em;
+    z-index: 2;
+    padding: .3em .8em;
+    border-radius: 9999px;
+    background: #ef4444;
+    font-size: .7em;
+    font-weight: 600;
+    color: #fff;
+  }
 }
-.pf-pager a { display: block; padding: 1.25rem 1.5rem; border-radius: 1rem; background: var(--pf-soft); font-weight: 700; }
-.pf-pager a:hover { background: var(--pf-accent-soft); }
-.pf-pager span { display: block; margin-bottom: .25rem; font-size: .8125rem; font-weight: 600; color: var(--pf-muted); }
-.pf-pager .pf-next { text-align: right; }
-@media (min-width: 768px) {
-  .pf-pager { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pf-pager .pf-next { grid-column: 2; }
+
+/* ---- PDF: one slide per 13.333 x 7.5 in page ---- */
+@page { size: 13.333in 7.5in; margin: 0; }
+@media print {
+  html, body { background: #fff !important; }
+  body > header, body > footer, .pf-toolbar { display: none !important; }
+  main { max-width: none !important; margin: 0 !important; padding: 0 !important; }
+  .pf { padding: 0; }
+  .pf-slide {
+    height: 7.5in;
+    aspect-ratio: auto;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    break-after: page;
+    break-inside: avoid;
+  }
+  .pf-slide:last-child { break-after: auto; }
+  .pf-slide, .pf-slide * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .pf-video-frame iframe { display: none; }
+  .pf-video-print { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .pf-video-print img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .pf-video-print span {
+    position: relative;
+    padding: .35em .9em;
+    border-radius: 9999px;
+    background: rgb(0 0 0 / .72);
+    font-size: .75em;
+    font-weight: 600;
+    color: #fff;
+  }
 }
