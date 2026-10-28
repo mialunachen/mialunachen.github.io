@@ -204,9 +204,11 @@
   .pf-slide-body:not(:has(> .pf-visuals)) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "text"; }
   .pf-text { grid-area: text; overflow: hidden; }
   .pf-visuals { grid-area: visuals; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
-  .pf-visuals.pf-cols-2, .pf-visuals.pf-cols-3 { grid-auto-flow: row; grid-template-rows: none; grid-auto-rows: minmax(0, 1fr); }
+  .pf-visuals.pf-cols-1, .pf-visuals.pf-cols-2, .pf-visuals.pf-cols-3 { grid-auto-flow: row; grid-template-rows: none; grid-auto-rows: minmax(0, 1fr); }
+  .pf-visuals.pf-cols-1 { grid-template-columns: minmax(0, 1fr); }
   .pf-visuals.pf-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pf-visuals.pf-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pf-visuals .pf-wide { grid-column: 1 / -1; }
 }
 
 /* ---- Figures and videos ---- */
