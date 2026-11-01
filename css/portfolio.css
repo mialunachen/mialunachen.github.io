@@ -99,7 +99,7 @@
   text-transform: uppercase;
   color: var(--pf-muted);
 }
-.pf-list { padding-left: 1.2em; list-style: disc; font-size: .9em; color: var(--pf-text); }
+.pf-list { padding-left: 1.2em; list-style: disc; font-size: calc(.9em * var(--fit, 1)); color: var(--pf-text); }
 .pf-list li + li { margin-top: .3em; }
 
 /* ---- Cover slide ---- */
@@ -118,6 +118,7 @@
     padding: 4em 5em;
   }
   .pf-cover h1 { font-size: 4.2em; }
+  .pf-cover .pf-intro { font-size: 1.35em; }
 }
 
 /* ---- Contents slide ---- */
@@ -146,7 +147,8 @@
 .pf-overview { gap: 1.25em; }
 .pf-ov-hero { display: flex; flex-direction: column; min-height: 0; margin: 0; }
 .pf-ov-hero img { width: 100%; height: auto; border-radius: .8em; }
-.pf-outcome { margin-top: .8em; font-size: 1.05em; color: var(--pf-text); }
+/* --fit is set by the text-fitting script in layouts/portfolio/list.html */
+.pf-outcome { margin-top: .8em; font-size: calc(1.05em * var(--fit, 1)); color: var(--pf-text); }
 @media print, (min-width: 768px) {
   .pf-slide.pf-overview {
     display: grid;
@@ -162,7 +164,7 @@
 
 /* ---- Detail slides: text column + visuals ---- */
 .pf-slide-body { display: grid; gap: 1.5em; }
-.pf-text { min-height: 0; color: var(--pf-text); }
+.pf-text { min-height: 0; font-size: calc(1em * var(--fit, 1)); color: var(--pf-text); }
 .pf-text > * + * { margin-top: .75em; }
 .pf-text ul, .pf-text ol { padding-left: 1.2em; list-style: disc; }
 .pf-text ol { list-style: decimal; }
