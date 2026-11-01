@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Portfolio on mia luna chen</title>
+    <link>https://mialunachen.github.io/portfolio/</link>
+    <description>Recent content in Portfolio on mia luna chen</description>
+    <generator>Hugo</generator>
+    <language>en-us</language>
+    <atom:link href="https://mialunachen.github.io/portfolio/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Redesigning a Formula SAE Space Frame for Four-Wheel Drive</title>
+      <link></link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid></guid>
+      <description>&lt;section class=&#34;pf-slide pf-detail&#34;&gt;&#xA;&#x9;&lt;header class=&#34;pf-slide-head&#34;&gt;&#xA;&#x9;&#x9;&lt;p class=&#34;pf-eyebrow&#34;&gt;01 · FSAE Space Frame&lt;/p&gt;&#xA;&#x9;&#x9;&lt;h3&gt;A new layout for four-wheel drive&lt;/h3&gt;&#xA;&#x9;&lt;/header&gt;&#xA;&#x9;&lt;div class=&#34;pf-slide-body&#34;&gt;&#xA;&lt;div class=&#34;pf-text&#34;&gt;&lt;p&gt;Four-wheel drive and decoupled suspension called for a new frame layout, not an update of MY24.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Making Metal Powder In-House to Prototype Fusion Reactor Alloys</title>
+      <link></link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid></guid>
+      <description>&lt;section class=&#34;pf-slide pf-detail pf-wide-visuals&#34;&gt;&#xA;&#x9;&lt;header class=&#34;pf-slide-head&#34;&gt;&#xA;&#x9;&#x9;&lt;p class=&#34;pf-eyebrow&#34;&gt;02 · PSFC Gas Atomizer&lt;/p&gt;&#xA;&#x9;&#x9;&lt;h3&gt;Supersonic nozzles, sized and printed in house&lt;/h3&gt;&#xA;&#x9;&lt;/header&gt;&#xA;&#x9;&lt;div class=&#34;pf-slide-body&#34;&gt;&#xA;&lt;div class=&#34;pf-text&#34;&gt;&lt;p&gt;Finding copper alloys that survive in a fusion reactor means testing many compositions, and buying each as commercial powder is slow and costly.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Design of MY26 Battery Pack</title>
+      <link></link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid></guid>
+      <description>&lt;section class=&#34;pf-slide pf-detail&#34;&gt;&#xA;&#x9;&lt;header class=&#34;pf-slide-head&#34;&gt;&#xA;&#x9;&#x9;&lt;p class=&#34;pf-eyebrow&#34;&gt;03 · FSAE Battery&lt;/p&gt;&#xA;&#x9;&#x9;&lt;h3&gt;Module design: equal current through every cell&lt;/h3&gt;&#xA;&#x9;&lt;/header&gt;&#xA;&#x9;&lt;div class=&#34;pf-slide-body&#34;&gt;&#xA;&lt;div class=&#34;pf-text&#34;&gt;&lt;p&gt;A cell that carries more current heats and ages faster, and limits the whole pack.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Mean-Line and Compressor Design for a 3D-Printed Turbojet</title>
+      <link></link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid></guid>
+      <description>&lt;section class=&#34;pf-slide pf-detail&#34;&gt;&#xA;&#x9;&lt;header class=&#34;pf-slide-head&#34;&gt;&#xA;&#x9;&#x9;&lt;p class=&#34;pf-eyebrow&#34;&gt;04 · JARVIS Turbojet&lt;/p&gt;&#xA;&#x9;&#x9;&lt;h3&gt;Setting the design point and designing the compressor&lt;/h3&gt;&#xA;&#x9;&lt;/header&gt;&#xA;&#x9;&lt;div class=&#34;pf-slide-body&#34;&gt;&#xA;&lt;div class=&#34;pf-text&#34;&gt;&lt;p&gt;Every component has to agree on one operating point before any part can be designed.&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

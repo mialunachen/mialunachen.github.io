@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en-us" dir="ltr">
+<head>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Portfolio | mia luna chen</title>
+
+<meta name="description" content="Engineering portfolio of Mia Luna Chen, Mechanical Engineering at MIT.">
+      <link rel="stylesheet" href="/css/main.min.584aed796ba9d245f84009d57da9662e9c02059611972780263728b442fc25ff.css" integrity="sha256-WErteWup0kX4QAnVfalmLpwCBZYRlyeAJjcotEL8Jf8=" crossorigin="anonymous">
+
+<link rel="icon" type="image/svg+xml" href="https://mialunachen.github.io/favicon.svg"> 
+<link rel="icon" type="image/x-icon" href="https://mialunachen.github.io/favicon.ico"> 
+<link rel="icon" type="image/png" sizes="16x16" href="https://mialunachen.github.io/favicon.png"> 
+<link rel="icon" type="image/png" sizes="32x32" href="https://mialunachen.github.io/favicon-32.png"> 
+<link rel="icon" type="image/png" sizes="64x64" href="https://mialunachen.github.io/favicon-64.png"> 
+<script>
+  try { if (localStorage.getItem('hideRecentPosts') === '1') document.documentElement.classList.add('recent-collapsed'); } catch (e) {}
+</script>
+<style>
+  .recent-collapsed #recent-posts-list { display: none; }
+
+   
+  @media (min-width: 768px) {
+    .recent-collapsed main .grid:has(> aside) { grid-template-columns: minmax(0, 1fr) auto; }
+    .recent-collapsed main .grid:has(> aside) > :not(aside) { grid-column: auto; }
+    .recent-collapsed main .grid:has(> aside) .prose { max-width: none; }
+    .recent-collapsed #recent-posts-header { flex-direction: column; gap: 1rem; }
+    .recent-collapsed #recent-posts-header h2 { order: 1; margin: 0; writing-mode: vertical-rl; }
+  }
+</style>
+
+<link rel="stylesheet" href="/css/portfolio.min.9f28ca0253b6f3dfc5a7071c8c5f3bf074e74df4a637df9dea6e6002557020fe.css" integrity="sha256-nyjKAlO289/FpwccjF878HTnTfSmN9&#43;d6m5gAlVwIP4=" crossorigin="anonymous">
+</head>
+<body>
+  <header class="py-6 border-b"><div class="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 flex flex-col">
+	<div class="flex items-center">
+		<div class="flex items-center">
+			<button class="flex items-center space-x-2 rounded-full border py-1 pr-[5px] pl-3 group bg-zinc-100 hover:bg-zinc-200 toggle-button" data-target="menu-bar">
+				<svg width="22" height="22" fill="currentColor" viewBox="0 0 16 16">
+					<path fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5z"></path>
+				</svg>
+				<span class="bg-blue-500 fill-white rounded-full p-1.5">
+					<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="group-hover:animate-spin bi bi-egg-fried fill-white" viewBox="0 0 16 16">
+						<path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"></path>
+						<path d="M13.997 5.17a5 5 0 0 0-8.101-4.09A5 5 0 0 0 1.28 9.342a5 5 0 0 0 8.336 5.109 3.5 3.5 0 0 0 5.201-4.065 3.001 3.001 0 0 0-.822-5.216zm-1-.034a1 1 0 0 0 .668.977 2.001 2.001 0 0 1 .547 3.478 1 1 0 0 0-.341 1.113 2.5 2.5 0 0 1-3.715 2.905 1 1 0 0 0-1.262.152 4 4 0 0 1-6.67-4.087 1 1 0 0 0-.2-1 4 4 0 0 1 3.693-6.61 1 1 0 0 0 .8-.2 4 4 0 0 1 6.48 3.273z"></path>
+					</svg>
+				</span>
+			</button>
+			<div class="relative rounded-full py-1.5 px-6 bg-zinc-100 hover:bg-zinc-200 text-xl font-bold uppercase mx-2">
+				<h2><a class="before:content-[''] before:z-10 before:top-0 before:right-0 before:left-0 before:bottom-0 before:absolute before:pointer-events-auto" href="https://mialunachen.github.io/">mia luna chen</a></h2>
+			</div>
+		</div>
+		<div class="flex items-center ml-auto">
+			<button class="flex items-center rounded-full p-3 bg-zinc-100 hover:bg-zinc-200 toggle-button" data-target="search-bar">
+				<svg width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+					<path id="path1" class="transition-all ease-linear" d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"></path>
+					<path id="path2" class="transition-all ease-linear hidden" d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8 2.146 2.854Z"></path>
+				</svg>
+			</button>
+		</div>
+	</div>
+  <nav id="menu-bar" class="block mt-3 close">
+    <ul class="flex items-center flex flex-nowrap whitespace-nowrap overflow-x-auto space-x-4">
+    <li class="my-2">
+      <a class="rounded-full border px-6 py-2 bg-zinc-100 hover:bg-zinc-200" href="/">Home</a>
+    </li>
+    <li class="my-2">
+      <a class="rounded-full border px-6 py-2 bg-zinc-100 hover:bg-zinc-200" href="/about/">About</a>
+    </li>
+    <li class="my-2">
+      <a aria-current="page" class="rounded-full border px-6 py-2 bg-zinc-100 hover:bg-zinc-200 border-zinc-400" href="/portfolio/">Portfolio</a>
+    </li>
+    <li class="my-2">
+      <a class="rounded-full border px-6 py-2 bg-zinc-100 hover:bg-zinc-200" href="/tags/">Categories</a>
+    </li>
+    </ul>
+  </nav>
+<div id="search-bar" class="block mt-3 close">
+	<form id="search" class="flex items-stretch">
+		<input class="w-full block px-6 py-2 rounded-l-full focus:outline-none border border-zinc-200" type="text" placeholder="Search...">
+		<button class="flex items-center px-7 py-2.5 rounded-r-full border border-zinc-200 ">
+			<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="group-hover:animate-pulse" viewBox="0 0 16 16">
+				<path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"></path>
+			</svg>
+		</button>
+	</form>
+</div>
+</div></header>
+  <main class="max-w-7xl mx-auto px-4 md:px-6 lg:px-8"><div class="pf">
+
+	<div class="pf-toolbar">
+		<span>Prints one slide per page: choose "Save as PDF" in the print dialog.</span>
+		<button type="button" class="pf-button" onclick="window.print()">Download PDF</button>
+	</div>
+
+	<div class="pf-deck">
+
+		<section class="pf-slide pf-cover">
+			<div>
+				<p class="pf-eyebrow">Engineering Portfolio</p>
+				<h1>Mia Luna Chen</h1>
+				<p class="pf-lede">Mechanical Engineering, MIT &#39;27</p>
+				<ul class="pf-contact">
+					<li><a href="mailto:mialuna@mit.edu">mialuna@mit.edu</a></li>
+					<li><a href="https://mialunachen.github.io">mialunachen.github.io</a></li>
+				</ul>
+			</div>
+			<div class="pf-intro"><p>I&rsquo;m a senior in Mechanical Engineering at MIT with a passion for hands-on design and fabrication: a Formula SAE frame and battery pack, the compressor of a 3D-printed jet engine, and lab hardware for fusion materials research. I&rsquo;m especially drawn to turbomachinery and compressible flow, and to how additive manufacturing could push small gas turbines to higher pressure ratios.</p>
+</div>
+		</section>
+
+		<section class="pf-slide">
+			<header class="pf-slide-head">
+				<p class="pf-eyebrow">Contents</p>
+				<h3>Selected projects</h3>
+			</header>
+			<div class="pf-index-grid">
+				<a class="pf-card" href="#fsae-frame">
+					<div class="pf-card-media"><img src="/portfolio/fsae-frame/my25-frame_hu15095990701725044898.jpg" width="800" height="600" alt="Redesigning a Formula SAE Space Frame for Four-Wheel Drive"></div>
+					<div class="pf-card-body">
+						<p class="pf-eyebrow">01 · FSAE Space Frame</p>
+						<h4>Redesigning a Formula SAE Space Frame for Four-Wheel Drive</h4>
+						<p>Led the MY25 frame redesign for four-wheel drive: 18% lighter, and stiffer than our model predicted.</p>
+					</div>
+				</a>
+				<a class="pf-card" href="#gas-atomizer">
+					<div class="pf-card-media"><img src="/content_pics/gas-atomization-pt2/grcop_powder_hu2899473917993406471.png" width="800" height="600" alt="Making Metal Powder In-House to Prototype Fusion Reactor Alloys"></div>
+					<div class="pf-card-body">
+						<p class="pf-eyebrow">02 · PSFC Gas Atomizer</p>
+						<h4>Making Metal Powder In-House to Prototype Fusion Reactor Alloys</h4>
+						<p>Helped design and build the lab&#39;s first high-pressure gas atomizer, making alloy powder for fusion research at a fraction of commercial cost.</p>
+					</div>
+				</a>
+				<a class="pf-card" href="#fsae-battery">
+					<div class="pf-card-media"><img src="/portfolio/fsae-battery/module_hu3034878556144371712.jpg" width="800" height="600" alt="Design of MY26 Battery Pack"></div>
+					<div class="pf-card-body">
+						<p class="pf-eyebrow">03 · FSAE Battery</p>
+						<h4>Design of MY26 Battery Pack</h4>
+						<p>Co-led the team&#39;s first 600 V pack: the most energy-dense in team history, in its first carbon fiber battery box.</p>
+					</div>
+				</a>
+				<a class="pf-card" href="#jarvis">
+					<div class="pf-card-media"><img src="/portfolio/jarvis/hot-fire_hu16646271308996074630.jpg" width="800" height="600" alt="Mean-Line and Compressor Design for a 3D-Printed Turbojet"></div>
+					<div class="pf-card-body">
+						<p class="pf-eyebrow">04 · JARVIS Turbojet</p>
+						<h4>Mean-Line and Compressor Design for a 3D-Printed Turbojet</h4>
+						<p>Led cycle analysis and compressor design for a clean-sheet turbojet that won 1st prize in MIT&#39;s de Florez undergraduate design awards.</p>
+					</div>
+				</a>
+			</div><footer class="pf-slide-foot"><span>Mia Luna Chen · Portfolio</span><span class="pf-slide-num"></span></footer>
+
+		</section>
+		<section class="pf-slide pf-overview" id="fsae-frame">
+	<div class="pf-ov-text">
+		<p class="pf-eyebrow">01 · MIT Motorsports · Formula SAE</p>
+		<h2>Redesigning a Formula SAE Space Frame for Four-Wheel Drive</h2>
+		<p class="pf-outcome">As frame lead, I redesigned MIT Motorsports&rsquo; steel space frame for the team&rsquo;s first four-wheel drive car, with decoupled suspension. The MY25 frame was 18% lighter than MY24 and stiffer than our test-correlated model predicted, and the car placed 9th of 100 teams at Formula SAE Michigan 2025.</p>
+		<p class="pf-label">My contribution</p>
+		<ul class="pf-list">
+			<li>Led a four-person team through the MY25 frame&rsquo;s design, build and testing</li>
+			<li>Correlated a 1D FEA model to torsion tests and used it to design MY25</li>
+			<li>Learned TIG welding and welded MY24 as one of the team&rsquo;s two welders</li>
+		</ul>
+	</div>
+	<figure class="pf-ov-hero pf-fit-cover"><img src="/portfolio/fsae-frame/my25-frame_hu1791738218261334980.jpg" width="1600" height="1200" alt="The MY25 frame, jigged and welded in house.">
+		<figcaption>The MY25 frame, jigged and welded in house.</figcaption>
+	</figure><footer class="pf-slide-foot"><span>Mia Luna Chen · Portfolio</span><span class="pf-slide-num"></span></footer>
+
+</section>
+
+		<section class="pf-slide pf-detail">
+	<header class="pf-slide-head">
+		<p class="pf-eyebrow">01 · FSAE Space Frame</p>
+		<h3>A new layout for four-wheel drive</h3>
+	</header>
+	<div class="pf-slide-body">
+<div class="pf-text"><p>Four-wheel drive and decoupled suspension called for a new frame layout, not an update of MY24.</p>
+<ul>
+<li><strong>31.3 kg</strong>, down from 38 kg</li>
+<li>Lap-sim trade studies and a full-scale ergonomics jig set the layout</li>
+<li>Jigged and TIG-welded in house, with suspension points within ±0.1 in</li>
+</ul>
+</div>
+
+<div class="pf-visuals pf-cols-2">
+<figure class="pf-fig"><img src="/portfolio/fsae-frame/my25-cad.png" width="827" height="494" alt="MY25 frame CAD, tubes colored by size, battery volumes in orange">
+  <figcaption>MY25 frame CAD, tubes colored by size, battery volumes in orange</figcaption>
+</figure>
+
+<figure class="pf-fig"><img src="/images/welding-thumbnail_hu8267517670522976023.jpg" width="1600" height="1077" alt="TIG welding the frame">
+  <figcaption>TIG welding the frame</figcaption>
+</figure>
+
+<figure class="pf-fig"><img src="/portfolio/fsae-frame/ergonomics-jig_hu14216490930324002975.jpg" width="1600" height="1205" alt="Full-scale ergonomics jig">
+  <figcaption>Full-scale ergonomics jig</figcaption>
+</figure>
+
+<figure class="pf-fig"><img src="/portfolio/fsae-frame/my25-welding_hu6460865933680537456.jpg" width="1600" height="1205" alt="MY25 tubes fixtured for welding">
+  <figcaption>MY25 tubes fixtured for welding</figcaption>
+</figure>
+
+</div>
+
+</div><footer class="pf-slide-foot"><span>Mia Luna Chen · Portfolio</span><span class="pf-slide-num"></span></footer>
+
+</section>
+
+<section class="pf-slide pf-detail pf-wide-visuals">
+	<header class="pf-slide-head">
+		<p class="pf-eyebrow">01 · FSAE Space Frame</p>
+		<h3>Validated by torsion testing</h3>
+	</header>
+	<div class="pf-slide-body">
+<div class="pf-text"><p>I correlated a 1D FEA model to MY24 torsion tests: measured stiffness was 68–83% of the prediction, and the model ranked every configuration correctly.</p>
+<p>Scaled the same way, it predicted MY25 at 1,660 Nm/deg. The finished frame measured <strong>1,945 Nm/deg</strong>, 17% stiffer than predicted.</p>
+</div>
+
+<div class="pf-visuals pf-split-2-1">
+<figure class="pf-fig"><img src="/portfolio/fsae-frame/my24-torsion_hu4121328596018551973.png" width="1600" height="873" alt="MY24: torsion tests vs. FEA">
+  <figcaption>MY24: torsion tests vs. FEA</figcaption>
+</figure>
+
+<figure class="pf-fig"><img src="/portfolio/fsae-frame/my25-stiffness.png" width="1200" height="742" alt="MY25: FEA, scaled prediction, and measured">
+  <figcaption>MY25: FEA, scaled prediction, and measured</figcaption>
+</figure>
+
+</div>
+
+</div><footer class="pf-slide-foot"><span>Mia Luna Chen · Portfolio</span><span class="pf-slide-num"></span></footer>
+
+</section>
+
+
+		<section class="pf-slide pf-overview" id="gas-atomizer">
+	<div class="pf-ov-text">
+		<p class="pf-eyebrow">02 · MIT Plasma Science and Fusion Center · Research</p>
+		<h2>Making Metal Powder In-House to Prototype Fusion Reactor Alloys</h2>
+		<p class="pf-outcome">I helped design and build the lab&rsquo;s first high-pressure benchtop gas atomization system, which makes 20–100 µm alloy powder for additively manufactured fusion reactor parts, saving over $500/kg and the lead times of commercial suppliers. I presented the work at two conferences, and a paper is in revision.</p>
+		<p class="pf-label">My contribution</p>
+		<ul class="pf-list">
+			<li>Designed the converging–diverging atomization nozzle using compressible-flow analysis and CFD</li>
+			<li>Built a schlieren imaging system to see the gas jets in real time</li>
+			<li>Machined custom vacuum adapters and integrated the nozzle block with the furnace</li>
+		</ul>
+	</div>
+	<figure class="pf-ov-hero"><img src="/content_pics/gas-atomization-pt2/atomizer_assembly_labeled.png" width="1584" height="938" alt="The integrated atomizer: tube furnace (red), nozzle block with schlieren viewports (blue), and the green collection tube.">
+		<figcaption>The integrated atomizer: tube furnace (red), nozzle block with schlieren viewports (blue), and the green collection tube.</figcaption>
+	</figure><footer class="pf-slide-foot"><span>Mia Luna Chen · Portfolio</span><span class="pf-slide-num"></span></footer>
+
+</section>
+
+		<section class="pf-slide pf-detail pf-wide-visuals">
+	<header class="pf-slide-head">
+		<p class="pf-eyebrow">02 · PSFC Gas Atomizer</p>
+		<h3>Supersonic nozzles, sized and printed in house</h3>
+	</header>
+	<div class="pf-slide-body">
+<div class="pf-text"><p>Finding copper alloys that survive in a fusion reactor means testing many compositions, and buying each as commercial powder is slow and costly.</p>
+<p>I sized the nozzle&rsquo;s expansion ratio for the target exit Mach number, then SLA-printed it. Schlieren images of the jet&rsquo;s shock structure matched the predicted Mach number.</p>
+</div>
+
+<div class="pf-visuals pf-split-2-1">
+<figure class="pf-fig"><img src="/portfolio/gas-atomizer/expansion-ratio_hu7081188661569509858.png" width="1600" height="905" alt="Exit Mach number, temperature and pressure vs. expansion ratio">
+  <figcaption>Exit Mach number, temperature and pressure vs. expansion ratio</figcaption>
+</figure>
+
+<figure class="pf-fig"><img src="/portfolio/gas-atomizer/printed-nozzles.png" width="501" height="381" alt="SLA-printed nozzles">
+  <figcaption>SLA-printed nozzles</figcaption>
+</figure>
+
+</div>
+
+</div><footer class="pf-slide-foot"><span>Mia Luna Chen · Portfolio</span><span class="pf-slide-num"></span></footer>
+
+</section>
+
+<section class="pf-slide pf-detail pf-wide-visuals">
+	<header class="pf-slide-head">
+		<p class="pf-eyebrow">02 · PSFC Gas Atomizer</p>
+		<h3>Seeing the flow and building the system</h3>
+	</header>
+	<div class="pf-slide-body">
+<div class="pf-text"><p>A schlieren system makes the supersonic jets visible so each nozzle can be checked in real time.</p>
+<p>I machined vacuum adapters so the system can be evacuated and filled with argon. A graphite tube furnace feeds molten metal into the nozzle block.</p>
+</div>
+
+<div class="pf-visuals pf-cols-3">
+<figure class="pf-fig pf-wide"><img src="/portfolio/gas-atomizer/schlieren-setup.png" width="1600" height="900" alt="Schlieren imaging setup">
+  <figcaption>Schlieren imaging setup</figcaption>
+</figure>
+
+<figure class="pf-fig"><img src="/portfolio/gas-atomizer/vacuum-adapter.jpg" width="627" height="611" alt="Machined vacuum adapter">
+  <figcaption>Machined vacuum adapter</figcaption>
+</figure>
+
+<figure class="pf-fig"><img src="/portfolio/gas-atomizer/nozzle-block_hu12955418421817257898.jpg" width="1600" height="1438" alt="Nozzle block">
+  <figcaption>Nozzle block</figcaption>
+</figure>
+
+<figure class="pf-fig"><img src="/portfolio/gas-atomizer/furnace_hu2821840725701994813.jpg" width="1600" height="2133" alt="Graphite tube furnace">
+  <figcaption>Graphite tube furnace</figcaption>
+</figure>
+
+</div>
+
+</div><footer class="pf-slide-foot"><span>Mia Luna Chen · Portfolio</span><span class="pf-slide-num"></span></footer>
+
+</section>
+
+<section class="pf-slide pf-detail pf-wide-visuals">
+	<header class="pf-slide-head">
+		<p class="pf-eyebrow">02 · PSFC Gas Atomizer</p>
+		<h3>Results: powder from four copper alloys</h3>
+	</header>
+	<div class="pf-slide-body">
+<div class="pf-text"><p>We atomized GRCop-42 and three new niobium-free copper alloys.</p>
+<p>Raising gas pressure from 400 to 800 psi doubled gas flow (21 to 45 g/s) and made the powder finer: the most common particle size fell from about 60 to 40 µm.</p>
+</div>
+
+<div class="pf-visuals pf-cols-2">
+<figure class="pf-fig">
+	<div class="pf-video-frame">
+		<iframe src="https://www.youtube-nocookie.com/embed/fD5DXWP6z3A" title="Atomizing GRCop-42" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+		<a class="pf-video-print" href="https://youtu.be/fD5DXWP6z3A"><img src="https://i.ytimg.com/vi/fD5DXWP6z3A/hqdefault.jpg" alt=""><span>▶ Video: youtu.be/fD5DXWP6z3A</span></a>
+	</div>
+	<figcaption>Atomizing GRCop-42</figcaption>
+</figure>
+
+<figure class="pf-fig"><img src="/content_pics/gas-atomization-pt2/microscope_powders.png" width="1020" height="720" alt="Sectioned powders of the three new alloys">
+  <figcaption>Sectioned powders of the three new alloys</figcaption>
+</figure>
+
+<figure class="pf-fig"><img src="/portfolio/gas-atomizer/mass-flow.png" width="1596" height="791" alt="Gas mass flow vs. buffer pressure">
+  <figcaption>Gas mass flow vs. buffer pressure</figcaption>
+</figure>
+
+<figure class="pf-fig"><img src="/portfolio/gas-atomizer/powder-size.png" width="1109" height="714" alt="Powder size distribution at 400, 600 and 800 psi">
+  <figcaption>Powder size distribution at 400, 600 and 800 psi</figcaption>
+</figure>
+
+</div>
+
+</div><footer class="pf-slide-foot"><span>Mia Luna Chen · Portfolio</span><span class="pf-slide-num"></span></footer>
+
+</section>
+
+
+		<section class="pf-slide pf-overview" id="fsae-battery">
+	<div class="pf-ov-text">
+		<p class="pf-eyebrow">03 · MIT Motorsports · Formula SAE</p>
+		<h2>Design of MY26 Battery Pack</h2>
+		<p class="pf-outcome">As battery co-lead, I led a team of five through the design and manufacturing of MIT Motorsports&rsquo; first 600 V pack, which delivers the full 80 kW competition limit. It is the most efficient and energy-dense battery in team history (142 Wh/kg), the first that needs no liquid cooling, and sits in the team&rsquo;s first carbon fiber battery box.</p>
+		<p class="pf-label">My contribution</p>
+		<ul class="pf-list">
+			<li>Led sizing, design and manufacturing of the 600 V, 432-cell pack</li>
+			<li>Spearheaded the module design and designed the team&rsquo;s first composite battery structure</li>
+			<li>Developed thermal and energy models that predicted the pack within 10% over the 22 km endurance race</li>
+		</ul>
+	</div>
+	<figure class="pf-ov-hero pf-fit-cover"><img src="/portfolio/fsae-battery/module_hu17735815960642511316.jpg" width="1600" height="1066" alt="One of the pack&#39;s six modules.">
+		<figcaption>One of the pack&rsquo;s six modules.</figcaption>
+	</figure><footer class="pf-slide-foot"><span>Mia Luna Chen · Portfolio</span><span class="pf-slide-num"></span></footer>
+
+</section>
+
+		<section class="pf-slide pf-detail">
+	<header class="pf-slide-head">
+		<p class="pf-eyebrow">03 · FSAE Battery</p>
+		<h3>Module design: equal current through every cell</h3>
+	</header>
+	<div class="pf-slide-body">
+<div class="pf-text"><p>A cell that carries more current heats and ages faster, and limits the whole pack.</p>
+<p>In a plain nickel strip, the middle cell has the shortest path and takes the most current. Slits in a <strong>branched strip</strong> balance every cell&rsquo;s path; current-density simulations confirmed the fix.</p>
+</div>
+
+<div class="pf-visuals pf-cols-2">
+<figure class="pf-fig"><img src="/portfolio/fsae-battery/module-cad.png" width="807" height="860" alt="Module CAD">
+  <figcaption>Module CAD</figcaption>
+</figure>
+
+<figure class="pf-fig"><img src="/portfolio/fsae-battery/pack_hu18069607253841484567.jpg" width="1600" height="906" alt="Six modules in the carbon fiber box">
+  <figcaption>Six modules in the carbon fiber box</figcaption>
+</figure>
+
+<figure class="pf-fig"><img src="/portfolio/fsae-battery/strip-first-pass.png" width="705" height="653" alt="Plain strip: uneven current">
+  <figcaption>Plain strip: uneven current</figcaption>
+</figure>
+
+<figure class="pf-fig"><img src="/portfolio/fsae-battery/strip-final.png" width="542" height="651" alt="Branched strip: balanced current">
+  <figcaption>Branched strip: balanced current</figcaption>
+</figure>
+
+</div>
+
+</div><footer class="pf-slide-foot"><span>Mia Luna Chen · Portfolio</span><span class="pf-slide-num"></span></footer>
+
+</section>
+
+<section class="pf-slide pf-detail pf-wide-visuals">
+	<header class="pf-slide-head">
+		<p class="pf-eyebrow">03 · FSAE Battery</p>
+		<h3>Predicting endurance, lap by lap</h3>
+	</header>
+	<div class="pf-slide-body">
+<div class="pf-text"><p>Cell testing fed a lap simulation that chose the pack layout and race strategy.</p>
+<p>Our spreadsheet turns each lap&rsquo;s power and regen limits into projected energy and temperatures. At the race, our models predicted the pack&rsquo;s temperature and state of charge <strong>within 10%</strong> over 22 km of racing.</p>
+</div>
+
+<div class="pf-visuals pf-cols-1">
+<figure class="pf-fig"><img src="/portfolio/fsae-battery/endurance-sheet_hu7238391541988062085.png" width="1600" height="672" alt="Predictive endurance spreadsheet">
+  <figcaption>Predictive endurance spreadsheet</figcaption>
+</figure>
+
+<figure class="pf-fig"><img src="/portfolio/fsae-battery/energy-projected-vs-actual.png" width="600" height="371" alt="Projected vs. actual energy used, by lap">
+  <figcaption>Projected vs. actual energy used, by lap</figcaption>
+</figure>
+
+</div>
+
+</div><footer class="pf-slide-foot"><span>Mia Luna Chen · Portfolio</span><span class="pf-slide-num"></span></footer>
+
+</section>
+
+
+		<section class="pf-slide pf-overview" id="jarvis">
+	<div class="pf-ov-text">
+		<p class="pf-eyebrow">04 · MIT JARVIS Challenge · De Florez Award, 1st Prize</p>
+		<h2>Mean-Line and Compressor Design for a 3D-Printed Turbojet</h2>
+		<p class="pf-outcome">Our five-person team designed, built and tested a 100 lbf turbojet from a clean sheet in one semester, winning 1st prize for undergraduate design at MIT Mechanical Engineering&rsquo;s de Florez Awards. I led the engine&rsquo;s cycle analysis and its mean-line and compressor design. The engine started on propane and transitioned to Jet-A before a rotor lock ended testing just short of steady state.</p>
+		<p class="pf-label">My contribution</p>
+		<ul class="pf-list">
+			<li>Led the cycle analysis in GasTurb, setting pressure ratio, mass flow and burner temperature</li>
+			<li>Designed the centrifugal compressor in Concepts NREC and sized it with FEA and CFD</li>
+			<li>Fabricated and tested a subscale combustor and balanced the rotor with the team</li>
+		</ul>
+	</div>
+	<figure class="pf-ov-hero pf-fit-cover"><img src="/portfolio/jarvis/hot-fire.jpg" width="948" height="539" alt="Hot-fire test of the Fast & Fractured engine.">
+		<figcaption>Hot-fire test of the Fast &amp; Fractured engine.</figcaption>
+	</figure><footer class="pf-slide-foot"><span>Mia Luna Chen · Portfolio</span><span class="pf-slide-num"></span></footer>
+
+</section>
+
+		<section class="pf-slide pf-detail">
+	<header class="pf-slide-head">
+		<p class="pf-eyebrow">04 · JARVIS Turbojet</p>
+		<h3>Setting the design point and designing the compressor</h3>
+	</header>
+	<div class="pf-slide-body">
+<div class="pf-text"><p>Every component has to agree on one operating point before any part can be designed.</p>
+<ul>
+<li>Cycle analysis set a pressure ratio of 3 and a 1100 K turbine inlet to meet the thrust and efficiency targets</li>
+<li>The single-stage centrifugal compressor is 3D-printed titanium, 79% efficient, and checked for strength and stall at 65,000 rpm</li>
+</ul>
+</div>
+
+<div class="pf-visuals pf-cols-2">
+<figure class="pf-fig"><img src="/portfolio/jarvis/engine-section.png" width="1591" height="900" alt="Engine flow path: compressor, combustor, turbine">
+  <figcaption>Engine flow path: compressor, combustor, turbine</figcaption>
+</figure>
+
+<figure class="pf-fig"><img src="/portfolio/jarvis/rotor_hu4094473420913882351.jpg" width="1600" height="1200" alt="Finished rotor: compressor in front">
+  <figcaption>Finished rotor: compressor in front</figcaption>
+</figure>
+
+<figure class="pf-fig"><img src="/portfolio/jarvis/compressor-fea_hu7383619855259833562.png" width="1600" height="1209" alt="Compressor stress at 65,000 rpm">
+  <figcaption>Compressor stress at 65,000 rpm</figcaption>
+</figure>
+
+<figure class="pf-fig"><img src="/portfolio/jarvis/compressor-cfd_hu3978269164352840382.png" width="1600" height="934" alt="Compressor CFD">
+  <figcaption>Compressor CFD</figcaption>
+</figure>
+
+</div>
+
+</div><footer class="pf-slide-foot"><span>Mia Luna Chen · Portfolio</span><span class="pf-slide-num"></span></footer>
+
+</section>
+
+<section class="pf-slide pf-detail">
+	<header class="pf-slide-head">
+		<p class="pf-eyebrow">04 · JARVIS Turbojet</p>
+		<h3>Built in house, tested, and what went wrong</h3>
+	</header>
+	<div class="pf-slide-body">
+<div class="pf-text"><p>We fully manufactured a subscale combustor, which lit on its first fire test, and balanced the rotor ourselves.</p>
+<p>In hot-fire tests the engine started consistently on propane and transitioned to Jet-A, but a rotor lock ended tests just short of steady state. We traced it to thermal expansion closing the labyrinth seal&rsquo;s clearance.</p>
+<p><strong>Lesson:</strong> size clearances for hot running conditions, not just cold assembly.</p>
+</div>
+
+<div class="pf-visuals pf-cols-2 pf-fit-cover">
+<figure class="pf-fig"><img src="/portfolio/jarvis/subscale-combustor-machining_hu14986569330112718053.jpg" width="1600" height="1200" alt="Machining the subscale combustor">
+  <figcaption>Machining the subscale combustor</figcaption>
+</figure>
+
+<figure class="pf-fig"><img src="/portfolio/jarvis/balancing_hu7678986012863523760.jpg" width="1600" height="1200" alt="Balancing the rotor">
+  <figcaption>Balancing the rotor</figcaption>
+</figure>
+
+<figure class="pf-fig"><img src="/portfolio/jarvis/flame.jpg" width="766" height="519" alt="Propane and Jet-A light-off">
+  <figcaption>Propane and Jet-A light-off</figcaption>
+</figure>
+
+<figure class="pf-fig"><img src="/portfolio/jarvis/test-site.jpg" width="977" height="732" alt="Test site">
+  <figcaption>Test site</figcaption>
+</figure>
+
+</div>
+
+</div><footer class="pf-slide-foot"><span>Mia Luna Chen · Portfolio</span><span class="pf-slide-num"></span></footer>
+
+</section>
+
+
+
+	</div>
+
+</div>
+
+<script>
+	
+	
+	(function () {
+		var fixed = window.matchMedia('(min-width: 768px)');
+		function fit() {
+			document.querySelectorAll('.pf-text, .pf-ov-text').forEach(function (el) {
+				el.style.removeProperty('--fit');
+				if (!fixed.matches) return;
+				var hero = el.classList.contains('pf-ov-text') && el.parentElement.querySelector('.pf-ov-hero');
+				var room = hero ? hero.clientHeight : el.clientHeight;
+				var best = 1;
+				for (var f = 1.05; f <= 1.401; f += 0.05) {
+					el.style.setProperty('--fit', f);
+					if (el.scrollHeight > room + 1) break;
+					best = f;
+				}
+				el.style.setProperty('--fit', best);
+			});
+		}
+		window.addEventListener('load', fit);
+		window.addEventListener('resize', fit);
+		window.addEventListener('beforeprint', fit);
+	})();
+</script>
+
+</main>
+  <footer class="bg-zinc-100 py-10 md:py-14"><div class="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+
+  <div class="flex flex-wrap space-y-6 mb-4">
+
+    <div class="w-full md:w-3/5 flex flex-col space-y-4 md:pr-8 lg:pr-10">
+
+      <a class="flex items-center group" href="https://mialunachen.github.io/">
+        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" class="mr-2 group-hover:animate-spin" viewBox="0 0 16 16">
+          <path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
+          <path d="M13.997 5.17a5 5 0 0 0-8.101-4.09A5 5 0 0 0 1.28 9.342a5 5 0 0 0 8.336 5.109 3.5 3.5 0 0 0 5.201-4.065 3.001 3.001 0 0 0-.822-5.216zm-1-.034a1 1 0 0 0 .668.977 2.001 2.001 0 0 1 .547 3.478 1 1 0 0 0-.341 1.113 2.5 2.5 0 0 1-3.715 2.905 1 1 0 0 0-1.262.152 4 4 0 0 1-6.67-4.087 1 1 0 0 0-.2-1 4 4 0 0 1 3.693-6.61 1 1 0 0 0 .8-.2 4 4 0 0 1 6.48 3.273z"/>
+        </svg>
+        
+        <span class="text-2xl font-semibold uppercase">mia luna chen</span>
+      </a>
+
+      <p class="font-semibold">
+        Email: <a class="decoration-auto hover:underline" href="mailto:mialuna@mit.edu">mialuna@mit.edu</a>
+      </p>
+
+    </div>
+    
+  </div>
+
+  <div class="my-8">
+    <ul class="flex items-center space-x-4">
+      
+        <li><a class="decoration-auto hover:underline font-semibold" href="/">Home</a></li>
+      
+        <li><a class="decoration-auto hover:underline font-semibold" href="/about/">About</a></li>
+      
+        <li><a class="decoration-auto hover:underline font-semibold" href="/portfolio/">Portfolio</a></li>
+      
+        <li><a class="decoration-auto hover:underline font-semibold" href="/tags/">Categories</a></li>
+      
+    </ul>
+  </div>
+
+  <div class="border-t pt-4">
+
+    <p class="text-sm">Copyright © 2026. All rights reserved. <a href="https://insertapps.com/en/" target="_blank" rel="noopener">Insertapps.com</a></p>
+
+  </div>
+  
+</div>
+</footer>
+      <script defer src="/js/insertoggle.474f9b0e08021c6519cff4e46df14ccf148285b2d3a23d6321d6e10f25c291fb.js" integrity="sha256-R0&#43;bDggCHGUZz/TkbfFMzxSChbLToj1jIdbhDyXCkfs=" crossorigin="anonymous"></script>
+</body>
+</html>
