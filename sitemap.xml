@@ -2,6 +2,15 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
+    <loc>https://mialunachen.github.io/</loc>
+    <lastmod>2026-11-28T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://mialunachen.github.io/tools/</loc>
+    <lastmod>2026-11-28T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://mialunachen.github.io/tools/velocity-triangles/</loc>
+    <lastmod>2026-11-28T00:00:00+00:00</lastmod>
+  </url><url>
     <loc>https://mialunachen.github.io/categories/</loc>
     <lastmod>2024-10-13T00:00:00+00:00</lastmod>
   </url><url>
@@ -12,9 +21,6 @@
     <lastmod>2024-10-13T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://mialunachen.github.io/posts/2024/frame-fea/</loc>
-    <lastmod>2024-10-13T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://mialunachen.github.io/</loc>
     <lastmod>2024-10-13T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://mialunachen.github.io/tags/mit/</loc>

@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en-us" dir="ltr">
+<head>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Velocity Triangle Plotter | mia luna chen</title>
+
+<meta name="description" content="Plot single or composite turbomachinery velocity triangles, dimensionally or non-dimensionally, and read off φ, ψ and reaction.">
+      <link rel="stylesheet" href="/css/main.min.584aed796ba9d245f84009d57da9662e9c02059611972780263728b442fc25ff.css" integrity="sha256-WErteWup0kX4QAnVfalmLpwCBZYRlyeAJjcotEL8Jf8=" crossorigin="anonymous">
+
+<link rel="icon" type="image/svg+xml" href="https://mialunachen.github.io/favicon.svg"> 
+<link rel="icon" type="image/x-icon" href="https://mialunachen.github.io/favicon.ico"> 
+<link rel="icon" type="image/png" sizes="16x16" href="https://mialunachen.github.io/favicon.png"> 
+<link rel="icon" type="image/png" sizes="32x32" href="https://mialunachen.github.io/favicon-32.png"> 
+<link rel="icon" type="image/png" sizes="64x64" href="https://mialunachen.github.io/favicon-64.png"> 
+<script>
+  try { if (localStorage.getItem('hideRecentPosts') === '1') document.documentElement.classList.add('recent-collapsed'); } catch (e) {}
+</script>
+<style>
+  .recent-collapsed #recent-posts-list { display: none; }
+
+   
+  @media (min-width: 768px) {
+    .recent-collapsed main .grid:has(> aside) { grid-template-columns: minmax(0, 1fr) auto; }
+    .recent-collapsed main .grid:has(> aside) > :not(aside) { grid-column: auto; }
+    .recent-collapsed main .grid:has(> aside) .prose { max-width: none; }
+    .recent-collapsed #recent-posts-header { flex-direction: column; gap: 1rem; }
+    .recent-collapsed #recent-posts-header h2 { order: 1; margin: 0; writing-mode: vertical-rl; }
+  }
+</style>
+
+<link rel="stylesheet" href="/css/tools.min.86b9ef6157c3d436ea38250bfa0b2d1357a553c299e3ef4d6ddbd2c892e142ea.css" integrity="sha256-hrnvYVfD1DbqOCUL&#43;gstE1elU8KZ4&#43;9NbdvSyJLhQuo=" crossorigin="anonymous">
+</head>
+<body>
+  <header class="py-6 border-b"><div class="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 flex flex-col">
+	<div class="flex items-center">
+		<div class="flex items-center">
+			<button class="flex items-center space-x-2 rounded-full border py-1 pr-[5px] pl-3 group bg-zinc-100 hover:bg-zinc-200 toggle-button" data-target="menu-bar">
+				<svg width="22" height="22" fill="currentColor" viewBox="0 0 16 16">
+					<path fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5z"></path>
+				</svg>
+				<span class="bg-blue-500 fill-white rounded-full p-1.5">
+					<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="group-hover:animate-spin bi bi-egg-fried fill-white" viewBox="0 0 16 16">
+						<path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"></path>
+						<path d="M13.997 5.17a5 5 0 0 0-8.101-4.09A5 5 0 0 0 1.28 9.342a5 5 0 0 0 8.336 5.109 3.5 3.5 0 0 0 5.201-4.065 3.001 3.001 0 0 0-.822-5.216zm-1-.034a1 1 0 0 0 .668.977 2.001 2.001 0 0 1 .547 3.478 1 1 0 0 0-.341 1.113 2.5 2.5 0 0 1-3.715 2.905 1 1 0 0 0-1.262.152 4 4 0 0 1-6.67-4.087 1 1 0 0 0-.2-1 4 4 0 0 1 3.693-6.61 1 1 0 0 0 .8-.2 4 4 0 0 1 6.48 3.273z"></path>
+					</svg>
+				</span>
+			</button>
+			<div class="relative rounded-full py-1.5 px-6 bg-zinc-100 hover:bg-zinc-200 text-xl font-bold uppercase mx-2">
+				<h2><a class="before:content-[''] before:z-10 before:top-0 before:right-0 before:left-0 before:bottom-0 before:absolute before:pointer-events-auto" href="https://mialunachen.github.io/">mia luna chen</a></h2>
+			</div>
+		</div>
+		<div class="flex items-center ml-auto">
+			<button class="flex items-center rounded-full p-3 bg-zinc-100 hover:bg-zinc-200 toggle-button" data-target="search-bar">
+				<svg width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+					<path id="path1" class="transition-all ease-linear" d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"></path>
+					<path id="path2" class="transition-all ease-linear hidden" d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8 2.146 2.854Z"></path>
+				</svg>
+			</button>
+		</div>
+	</div>
+  <nav id="menu-bar" class="block mt-3 close">
+    <ul class="flex items-center flex flex-nowrap whitespace-nowrap overflow-x-auto space-x-4">
+    <li class="my-2">
+      <a class="rounded-full border px-6 py-2 bg-zinc-100 hover:bg-zinc-200" href="/">Home</a>
+    </li>
+    <li class="my-2">
+      <a class="rounded-full border px-6 py-2 bg-zinc-100 hover:bg-zinc-200" href="/about/">About</a>
+    </li>
+    <li class="my-2">
+      <a class="rounded-full border px-6 py-2 bg-zinc-100 hover:bg-zinc-200" href="/portfolio/">Portfolio</a>
+    </li>
+    <li class="my-2">
+      <a aria-current="true" class="ancestor" href="/tools/">Tools</a>
+    </li>
+    <li class="my-2">
+      <a class="rounded-full border px-6 py-2 bg-zinc-100 hover:bg-zinc-200" href="/tags/">Categories</a>
+    </li>
+    </ul>
+  </nav>
+<div id="search-bar" class="block mt-3 close">
+	<form id="search" class="flex items-stretch">
+		<input class="w-full block px-6 py-2 rounded-l-full focus:outline-none border border-zinc-200" type="text" placeholder="Search...">
+		<button class="flex items-center px-7 py-2.5 rounded-r-full border border-zinc-200 ">
+			<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="group-hover:animate-pulse" viewBox="0 0 16 16">
+				<path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"></path>
+			</svg>
+		</button>
+	</form>
+</div>
+</div></header>
+  <main class="max-w-7xl mx-auto px-4 md:px-6 lg:px-8"><div id="breadcrumb" class="max-w-7xl mx-auto py-8">
+	<ul class="flex space-x-4 text-sm text-zinc-500">
+		<li class="after:content-['❯'] after:ml-4 after:opacity-30 last:after:content-none uppercase">
+			<a href="https://mialunachen.github.io/">mia luna chen</a>
+		</li>
+		<li class="after:content-['❯'] after:ml-4 after:opacity-30 last:after:content-none uppercase">
+			<a href="https://mialunachen.github.io/tools/">Tools</a>
+		</li>
+	</ul>
+</div><div class="tool-page mb-14">
+
+  <header class="tool-head">
+    <h1 class="text-4xl font-bold leading-normal">Velocity Triangle Plotter</h1>
+    <p class="tool-lead">Plot single or composite turbomachinery velocity triangles, dimensionally or non-dimensionally, and read off φ, ψ and reaction.</p>
+  </header><div class="vt" id="vt">
+
+  <form class="vt-panel" id="vt-form" autocomplete="off" onsubmit="return false">
+
+    <section class="vt-group">
+      <h3>Diagram</h3>
+      <div class="vt-seg" role="radiogroup" aria-label="Diagram type">
+        <label><input type="radio" name="mode" value="single" data-key="mode"><span>Single triangle</span></label>
+        <label><input type="radio" name="mode" value="composite" data-key="mode" checked><span>Composite</span></label>
+      </div>
+      <div class="vt-seg" role="radiogroup" aria-label="Scale">
+        <label><input type="radio" name="scale" value="dim" data-key="scale"><span>Dimensional</span></label>
+        <label><input type="radio" name="scale" value="nondim" data-key="scale" checked><span>Non-dimensional</span></label>
+      </div>
+      <div class="vt-row" data-show="dim">
+        <label for="vt-units">Units</label>
+        <select id="vt-units" data-key="units">
+          <option value="SI">SI (m/s)</option>
+          <option value="US">US (ft/s)</option>
+        </select>
+      </div>
+      <div class="vt-row">
+        <label for="vt-example">Examples</label>
+        <select id="vt-example">
+          <option value="">Load an example…</option>
+          <option value="comp-r70">Compressor stage, R &gt; 50%</option>
+          <option value="comp-r30">Compressor stage, R &lt; 50%</option>
+          <option value="comp-r50">Compressor stage, R = 50%</option>
+          <option value="turb-r50">Turbine stage, R = 50%</option>
+          <option value="turb-r0">Turbine stage, impulse (R = 0)</option>
+          <option value="comp-fv">Free-vortex compressor: hub, mean, tip</option>
+          <option value="single">Single: axial inflow to a rotor</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="vt-group" data-show="composite">
+      <h3>Stage</h3>
+      <div class="vt-seg" role="radiogroup" aria-label="Machine">
+        <label><input type="radio" name="machine" value="compressor" data-key="machine" checked><span>Compressor</span></label>
+        <label><input type="radio" name="machine" value="turbine" data-key="machine"><span>Turbine</span></label>
+      </div>
+      <div class="vt-row">
+        <label for="vt-define">Define by</label>
+        <select id="vt-define" data-key="define">
+          <option value="stations">Each triangle</option>
+          <option value="stage">Stage: φ, ψ, R</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="vt-group">
+      <h3>Radii</h3>
+      <div class="vt-seg" role="radiogroup" aria-label="Radii">
+        <label><input type="radio" name="span" value="mean" data-key="span" checked><span>Mean line</span></label>
+        <label><input type="radio" name="span" value="hmt" data-key="span"><span>Hub, mean &amp; tip</span></label>
+      </div>
+      <div class="vt-row" data-show="span">
+        <label for="vt-htr">Hub/tip ratio</label>
+        <div class="vt-field"><input id="vt-htr" data-key="htr" type="number" step="0.05" min="0" max="1" inputmode="decimal" value="0.6"><span class="vt-unit"><i>r</i><sub>h</sub> / <i>r</i><sub>t</sub></span></div>
+      </div>
+      <div class="vt-row" data-show="span">
+        <label for="vt-vortex">Swirl design</label>
+        <select id="vt-vortex" data-key="vortex">
+          <option value="free">Free vortex</option>
+          <option value="forced">Forced vortex</option>
+        </select>
+      </div>
+      <p class="vt-note" data-show="span">Free vortex: <i>r c</i><sub>θ</sub> constant. Forced vortex: <i>c</i><sub>θ</sub> ∝ <i>r</i>. The other inputs set the triangles at the mean radius, <i>r</i><sub>m</sub> = (<i>r</i><sub>h</sub> + <i>r</i><sub>t</sub>) / 2.</p>
+      <p class="vt-error" id="vt-err-span" role="alert"></p>
+    </section>
+
+    <section class="vt-group" data-show="dim">
+      <h3>Blade speed</h3>
+      <div class="vt-row">
+        <label for="vt-uin">Set <i>U</i> from</label>
+        <select id="vt-uin" data-key="uin">
+          <option value="direct">U directly</option>
+          <option value="rpm">Speed and radius</option>
+        </select>
+      </div>
+      <div class="vt-row" data-show="udirect">
+        <label for="vt-U" id="vt-lU"><i>U</i></label>
+        <div class="vt-field"><input id="vt-U" data-key="U" type="number" step="1" inputmode="decimal" value="300"><span class="vt-unit" data-unit="vel">m/s</span></div>
+      </div>
+      <div class="vt-row" data-show="urpm">
+        <label for="vt-N">Speed <i>N</i></label>
+        <div class="vt-field"><input id="vt-N" data-key="N" type="number" step="100" inputmode="decimal" value="12000"><span class="vt-unit">rpm</span></div>
+      </div>
+      <div class="vt-row" data-show="urpm">
+        <label for="vt-r">Mean radius</label>
+        <div class="vt-field"><input id="vt-r" data-key="r" type="number" step="0.01" inputmode="decimal" value="0.24"><span class="vt-unit" data-unit="len">m</span></div>
+      </div>
+      <p class="vt-readout" id="vt-Uout" data-show="urpm"></p>
+      <p class="vt-error" id="vt-err-U" role="alert"></p>
+    </section>
+
+    <section class="vt-group" data-show="stage">
+      <h3>Stage parameters</h3>
+      <div class="vt-row">
+        <label for="vt-phi">Flow coeff. φ</label>
+        <div class="vt-field"><input id="vt-phi" data-key="phi" type="number" step="0.01" inputmode="decimal" value="0.5"></div>
+      </div>
+      <div class="vt-row">
+        <label for="vt-psi">Loading ψ</label>
+        <div class="vt-field"><input id="vt-psi" data-key="psi" type="number" step="0.01" inputmode="decimal" value="0.4"></div>
+      </div>
+      <div class="vt-row">
+        <label for="vt-R">Reaction <i>R</i></label>
+        <div class="vt-field"><input id="vt-R" data-key="R" type="number" step="0.01" inputmode="decimal" value="0.7"></div>
+      </div>
+      <p class="vt-note">Constant axial velocity, repeating stage.</p>
+      <p class="vt-error" id="vt-err-stage" role="alert"></p>
+    </section>
+    <section class="vt-group" data-show="station0">
+      <h3><span class="vt-swatch" style="background:#2563eb"></span><span id="vt-title-0">Rotor inlet</span></h3>
+      <div class="vt-row">
+        <label for="vt-def-0">Define by</label>
+        <select id="vt-def-0" data-key="d0">
+          <option value="cx-alpha" selected>cₓ and α</option>
+          <option value="cx-beta">cₓ and β</option>
+          <option value="alpha-beta">α and β</option>
+          <option value="cx-ct">cₓ and cθ</option>
+          <option value="c-alpha">c and α</option>
+          <option value="w-beta">w and β</option>
+        </select>
+      </div>
+      <div class="vt-row">
+        <label for="vt-a-0" id="vt-la-0"></label>
+        <div class="vt-field"><input id="vt-a-0" data-key="a0" type="number" inputmode="decimal" value="0.5"><span class="vt-unit" id="vt-ua-0"></span></div>
+      </div>
+      <div class="vt-row">
+        <label for="vt-b-0" id="vt-lb-0"></label>
+        <div class="vt-field"><input id="vt-b-0" data-key="b0" type="number" inputmode="decimal" value="12"><span class="vt-unit" id="vt-ub-0"></span></div>
+      </div>
+      <p class="vt-error" id="vt-err-0" role="alert"></p>
+    </section>
+    <section class="vt-group" data-show="station1">
+      <h3><span class="vt-swatch" style="background:#ea580c"></span><span id="vt-title-1">Rotor exit</span></h3>
+      <div class="vt-row">
+        <label for="vt-def-1">Define by</label>
+        <select id="vt-def-1" data-key="d1">
+          <option value="cx-alpha">cₓ and α</option>
+          <option value="cx-beta" selected>cₓ and β</option>
+          <option value="alpha-beta">α and β</option>
+          <option value="cx-ct">cₓ and cθ</option>
+          <option value="c-alpha">c and α</option>
+          <option value="w-beta">w and β</option>
+        </select>
+      </div>
+      <div class="vt-row">
+        <label for="vt-a-1" id="vt-la-1"></label>
+        <div class="vt-field"><input id="vt-a-1" data-key="a1" type="number" inputmode="decimal" value="0.5"><span class="vt-unit" id="vt-ua-1"></span></div>
+      </div>
+      <div class="vt-row">
+        <label for="vt-b-1" id="vt-lb-1"></label>
+        <div class="vt-field"><input id="vt-b-1" data-key="b1" type="number" inputmode="decimal" value="45"><span class="vt-unit" id="vt-ub-1"></span></div>
+      </div>
+      <p class="vt-error" id="vt-err-1" role="alert"></p>
+    </section>
+
+    <section class="vt-group">
+      <h3>Display</h3>
+      <div class="vt-row" data-show="composite">
+        <label for="vt-layout">Align on</label>
+        <select id="vt-layout" data-key="layout">
+          <option value="base">Common base (U)</option>
+          <option value="apex">Common apex</option>
+        </select>
+      </div>
+      <div class="vt-row">
+        <label for="vt-conv">Angle signs</label>
+        <select id="vt-conv" data-key="conv">
+          <option value="dixon">α along U, β against U</option>
+          <option value="signed">α and β both along U</option>
+        </select>
+      </div>
+      <div class="vt-row">
+        <label for="vt-lab-0">Station labels</label>
+        <div class="vt-pair">
+          <input id="vt-lab-0" data-key="l0" type="text" maxlength="4" value="1" aria-label="Rotor inlet label">
+          <input id="vt-lab-1" data-key="l1" type="text" maxlength="4" value="2" aria-label="Rotor exit label" data-show="composite">
+        </div>
+      </div>
+      <div class="vt-checks">
+        <label><input type="checkbox" id="vt-angles" data-key="ang" checked> Angle arcs</label>
+        <label><input type="checkbox" id="vt-values" data-key="val" checked> Values on plot</label>
+        <label><input type="checkbox" id="vt-dims" data-key="dims" checked> Dimensions</label>
+        <label><input type="checkbox" id="vt-grid" data-key="grid"> Grid</label>
+      </div>
+    </section>
+
+  </form>
+
+  <div class="vt-main">
+    <figure class="vt-figure" id="vt-figure">
+      <svg id="vt-svg" viewBox="0 0 960 480" role="img" aria-label="Velocity triangle diagram"></svg>
+      <p class="vt-stale-msg" id="vt-stale" hidden></p>
+    </figure>
+    <div class="vt-actions">
+      <button type="button" class="vt-btn" id="vt-dl-svg">Download SVG</button>
+      <button type="button" class="vt-btn" id="vt-dl-png">Download PNG</button>
+      <button type="button" class="vt-btn" id="vt-copy">Copy link</button>
+      <button type="button" class="vt-btn vt-btn-quiet" id="vt-reset">Reset</button>
+    </div>
+    <div class="vt-results" id="vt-results"></div>
+  </div>
+
+</div>
+
+  <script src="/js/tools/velocity-triangles.min.b3951b743cb9cc72c25c44e53ab566d238e7e12edd49897fd97c74e9c5e51391.js" integrity="sha256-s5UbdDy5zHLCXETlOrVm0jjn4S7dSYl/2Xx06cXlE5E=" crossorigin="anonymous"></script>
+  <article class="tool-notes prose lg:prose-lg">
+    <h2 id="how-to-read-the-plot">How to read the plot</h2>
+<ul>
+<li><strong>Axial direction is vertical</strong> (flow goes down the page) and <strong>blade speed U is horizontal</strong>, pointing right.</li>
+<li>Each triangle is drawn from its apex: the <strong>absolute velocity c</strong> (solid) and the <strong>relative velocity w</strong> (dashed) both start at the apex, and <strong>U</strong> joins the tip of w to the tip of c, so <strong>c = w + U</strong>.</li>
+<li>A <strong>composite</strong> diagram puts the rotor inlet and rotor exit triangles on the same U base (or on a common apex), like the classic textbook figures comparing reaction.</li>
+<li><strong>Non-dimensional</strong> mode divides every velocity by U, so the base has length 1 and the height of each apex is the flow coefficient φ = c<sub>x</sub>/U.</li>
+</ul>
+<h2 id="conventions">Conventions</h2>
+<ul>
+<li>Angles are measured from the axial direction.</li>
+<li>By default α is positive along U and β is positive against U (the usual compressor convention, as in Dixon). Under <em>Display</em>, you can switch to signed angles where α and β are both positive along U.</li>
+<li>U is the same at rotor inlet and exit (axial machine, constant radius).</li>
+</ul>
+<h2 id="stage-parameters">Stage parameters</h2>
+<table>
+  <thead>
+      <tr>
+          <th>Parameter</th>
+          <th>Definition</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>Flow coefficient</td>
+          <td>φ = c<sub>x</sub> / U</td>
+      </tr>
+      <tr>
+          <td>Stage loading</td>
+          <td>ψ = Δh<sub>0</sub> / U² = (c<sub>θ2</sub> − c<sub>θ1</sub>) / U for a compressor, (c<sub>θ1</sub> − c<sub>θ2</sub>) / U for a turbine</td>
+      </tr>
+      <tr>
+          <td>Degree of reaction</td>
+          <td>R = Δh<sub>rotor</sub> / Δh<sub>stage</sub> = (w<sub>1</sub>² − w<sub>2</sub>²) / (2U(c<sub>θ2</sub> − c<sub>θ1</sub>))</td>
+      </tr>
+      <tr>
+          <td>de Haller number</td>
+          <td>w<sub>2</sub> / w<sub>1</sub> (keep above about 0.72 in a compressor rotor)</td>
+      </tr>
+  </tbody>
+</table>
+<h2 id="hub-mean-and-tip">Hub, mean and tip</h2>
+<p>Choose <em>Hub, mean &amp; tip</em> under <em>Radii</em> to see how the triangles change along the blade. Everything else on the page sets the triangles at the mean radius, taken halfway between hub and tip: r<sub>m</sub> = (r<sub>h</sub> + r<sub>t</sub>) / 2. The blade speed scales with radius, U = U<sub>m</sub> r / r<sub>m</sub>, and the three radii are drawn at the same scale so you can compare them directly.</p>
+<table>
+  <thead>
+      <tr>
+          <th>Swirl design</th>
+          <th>Swirl</th>
+          <th>Axial velocity</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>Free vortex</td>
+          <td>r c<sub>θ</sub> constant</td>
+          <td>c<sub>x</sub> constant (the work U Δc<sub>θ</sub> is the same at every radius)</td>
+      </tr>
+      <tr>
+          <td>Forced vortex</td>
+          <td>c<sub>θ</sub> ∝ r</td>
+          <td>From simple radial equilibrium, matched to the mean-radius value: c<sub>x1</sub>² = c<sub>x1m</sub>² − 2c<sub>θ1m</sub>²(k² − 1) at rotor inlet and c<sub>x2</sub>² = c<sub>x2m</sub>² + 2[U<sub>m</sub>(c<sub>θ2m</sub> − c<sub>θ1m</sub>) − c<sub>θ2m</sub>²](k² − 1) at rotor exit, with k = r / r<sub>m</sub></td>
+      </tr>
+  </tbody>
+</table>
+<p>The forced-vortex axial velocities are anchored at the mean radius rather than re-balanced for mass flow, which is the usual textbook simplification. The table under the plot lists φ, ψ, reaction and the de Haller number at each radius. With a free vortex the reaction drops toward the hub, so it&rsquo;s the place to check for negative reaction.</p>
+<h2 id="assumptions">Assumptions</h2>
+<p>The reaction assumes a repeating stage (the stage exit velocity equals the rotor inlet velocity). With constant c<sub>x</sub> it reduces to R = 1 − (c<sub>θ1</sub> + c<sub>θ2</sub>) / 2U, which is what the <em>Stage: φ, ψ, R</em> input uses to place the triangles.</p>
+
+  </article>
+
+</div>
+
+</main>
+  <footer class="bg-zinc-100 py-10 md:py-14"><div class="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+
+  <div class="flex flex-wrap space-y-6 mb-4">
+
+    <div class="w-full md:w-3/5 flex flex-col space-y-4 md:pr-8 lg:pr-10">
+
+      <a class="flex items-center group" href="https://mialunachen.github.io/">
+        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" class="mr-2 group-hover:animate-spin" viewBox="0 0 16 16">
+          <path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
+          <path d="M13.997 5.17a5 5 0 0 0-8.101-4.09A5 5 0 0 0 1.28 9.342a5 5 0 0 0 8.336 5.109 3.5 3.5 0 0 0 5.201-4.065 3.001 3.001 0 0 0-.822-5.216zm-1-.034a1 1 0 0 0 .668.977 2.001 2.001 0 0 1 .547 3.478 1 1 0 0 0-.341 1.113 2.5 2.5 0 0 1-3.715 2.905 1 1 0 0 0-1.262.152 4 4 0 0 1-6.67-4.087 1 1 0 0 0-.2-1 4 4 0 0 1 3.693-6.61 1 1 0 0 0 .8-.2 4 4 0 0 1 6.48 3.273z"/>
+        </svg>
+        
+        <span class="text-2xl font-semibold uppercase">mia luna chen</span>
+      </a>
+
+      <p class="font-semibold">
+        Email: <a class="decoration-auto hover:underline" href="mailto:mialuna@mit.edu">mialuna@mit.edu</a>
+      </p>
+
+    </div>
+    
+  </div>
+
+  <div class="my-8">
+    <ul class="flex items-center space-x-4">
+      
+        <li><a class="decoration-auto hover:underline font-semibold" href="/">Home</a></li>
+      
+        <li><a class="decoration-auto hover:underline font-semibold" href="/about/">About</a></li>
+      
+        <li><a class="decoration-auto hover:underline font-semibold" href="/portfolio/">Portfolio</a></li>
+      
+        <li><a class="decoration-auto hover:underline font-semibold" href="/tools/">Tools</a></li>
+      
+        <li><a class="decoration-auto hover:underline font-semibold" href="/tags/">Categories</a></li>
+      
+    </ul>
+  </div>
+
+  <div class="border-t pt-4">
+
+    <p class="text-sm">Copyright © 2026. All rights reserved. <a href="https://insertapps.com/en/" target="_blank" rel="noopener">Insertapps.com</a></p>
+
+  </div>
+  
+</div>
+</footer>
+      <script defer src="/js/insertoggle.474f9b0e08021c6519cff4e46df14ccf148285b2d3a23d6321d6e10f25c291fb.js" integrity="sha256-R0&#43;bDggCHGUZz/TkbfFMzxSChbLToj1jIdbhDyXCkfs=" crossorigin="anonymous"></script>
+</body>
+</html>
