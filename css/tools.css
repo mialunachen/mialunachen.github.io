@@ -2,6 +2,9 @@
 
 .tool-head { margin-bottom: 1.5rem; }
 .tool-lead { margin-top: .5rem; max-width: 60rem; font-size: 1.125rem; color: #52525b; }
+.tool-byline { margin-top: .35rem; font-size: .95rem; color: #71717a; }
+.tool-byline a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.tool-byline a:hover { color: #27272a; }
 .tool-notes { margin-top: 3.5rem; }
 
 /* ---------- Velocity triangle plotter ---------- */
