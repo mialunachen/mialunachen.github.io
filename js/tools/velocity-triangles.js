@@ -4,6 +4,11 @@
   Geometry: x is tangential (positive along U), y is axial (positive in the flow direction, drawn down the page).
   Internally every angle is signed and positive along U; the default "Dixon" display convention shows β (and w_θ)
   positive against U instead. In non-dimensional mode U = 1, so every velocity is a fraction of U.
+
+  Mixed flow (composite only): the radius changes through the rotor, so the inlet and exit triangles have different
+  blade speeds, U_exit = U_inlet · r_exit / r_inlet, and y is the meridional direction (c_m in place of cₓ).
+  The reference blade speed (the U typed in, the non-dimensional unit, and the U in φ and ψ) is the rotor exit for
+  a compressor and the rotor inlet for a turbine, as in Dixon.
 */
 (function () {
 	'use strict';
@@ -42,6 +47,11 @@
 		'turb-r50': { machine: 'turbine', phi: 0.6, psi: 2, R: 0.5 },
 		'turb-r0': { machine: 'turbine', phi: 0.6, psi: 2, R: 0 },
 		'comp-fv': { machine: 'compressor', phi: 0.5, psi: 0.4, R: 0.5, span: true },
+		// Mixed flow, each triangle typed in: [define by, value a, value b], velocities as fractions of the reference U,
+		// β in the Dixon convention.
+		'mf-comp': { machine: 'compressor', rr: 1.4, stations: [['cx-alpha', 0.45, 0], ['cx-beta', 0.4, 40]] },
+		'cf-comp': { machine: 'compressor', rr: 2, stations: [['cx-alpha', 0.3, 0], ['cx-beta', 0.25, 30]] },
+		'rad-turb': { machine: 'turbine', rr: 0.5, stations: [['cx-beta', 0.25, 0], ['cx-alpha', 0.3, 0]] },
 		single: { single: true },
 	};
 
@@ -69,10 +79,14 @@
 	}
 
 	function state() {
+		const mode = radio('mode');
+		const machine = radio('machine');
 		return {
-			mode: radio('mode'),
+			mode,
 			scale: radio('scale'),
-			machine: radio('machine'),
+			machine,
+			mixed: mode === 'composite' && radio('flow') === 'mixed',
+			ref: machine === 'turbine' ? 0 : 1, // station of the reference blade speed in mixed flow
 			units: $('units').value,
 			uin: $('uin').value,
 			define: $('define').value,
@@ -149,32 +163,66 @@
 				break;
 			default: return { err: 'Choose what defines this triangle.' };
 		}
-		if (!(cx > 0)) return { err: 'The axial velocity cₓ must be positive.' };
+		if (!(cx > 0)) return { err: st.mixed ? 'The meridional velocity cₘ must be positive.' : 'The axial velocity cₓ must be positive.' };
 		return { tri: triangle(cx, ct, U) };
 	}
 
-	function solveStage(st, U) {
+	// Us = [U at rotor inlet, U at rotor exit] (equal unless mixed flow).
+	function solveStage(st, Us) {
 		const phi = num('phi');
 		const psi = num('psi');
 		const R = num('R');
 		if (![phi, psi, R].every(isFinite)) return { err: 'Enter φ, ψ and R.' };
 		if (!(phi > 0)) return { err: 'φ must be positive.' };
 		const s = st.machine === 'turbine' ? -1 : 1;
-		const cx = phi * U;
-		return { tris: [triangle(cx, U * (1 - R - s * psi / 2), U), triangle(cx, U * (1 - R + s * psi / 2), U)] };
+		const [Ui, Ue] = Us;
+		const Uref = Us[st.ref];
+		const cx = phi * Uref;
+		if (!st.mixed) {
+			const U = Ui;
+			return { tris: [triangle(cx, U * (1 - R - s * psi / 2), U), triangle(cx, U * (1 - R + s * psi / 2), U)] };
+		}
+		// Mixed flow with constant c_m. Euler: Ue c_θe − Ui c_θi = Δh₀ = s ψ Uref². Reaction (stage exit velocity =
+		// rotor inlet velocity): c_θe² − c_θi² = 2 (1 − R) Δh₀. Eliminating c_θe leaves a quadratic in c_θi; take the
+		// root that tends to the axial solution as the radius ratio → 1.
+		const work = s * psi * Uref * Uref;
+		const k = Ui / Ue;
+		const D = work / Ue;
+		const qa = k * k - 1;
+		const qb = 2 * k * D;
+		const qc = D * D - 2 * (1 - R) * work;
+		let cti;
+		if (Math.abs(qa) < 1e-9) cti = qb ? -qc / qb : Ui * (1 - R);
+		else {
+			const disc = qb * qb - 4 * qa * qc;
+			if (disc < 0) {
+				return { err: 'No triangles with constant cₘ give this ψ and R at this radius ratio: the change in radius already does part of the rotor’s work. Raise ψ or R.' };
+			}
+			const q = -(qb + (qb < 0 ? -1 : 1) * Math.sqrt(disc)) / 2;
+			cti = q ? qc / q : 0;
+		}
+		return { tris: [triangle(cx, cti, Ui), triangle(cx, (work + Ui * cti) / Ue, Ue)] };
 	}
 
+	// Stage parameters of a rotor inlet (t1) and exit (t2) triangle. With U₁ = U₂ (axial) these are the usual
+	// mean-line formulas; with U₁ ≠ U₂ (mixed flow) the work is U₂c_θ2 − U₁c_θ1 and the rotor's static enthalpy rise
+	// gains the centrifugal term (U₂² − U₁²)/2.
 	function stageParams(t1, t2, st) {
-		const U = t1.U;
 		const s = st.machine === 'turbine' ? -1 : 1;
-		const dct = t2.ct - t1.ct;
+		const Ui = t1.U;
+		const Ue = t2.U;
+		const Uref = st.machine === 'turbine' ? Ui : Ue;
+		const dh = Ue * t2.ct - Ui * t1.ct; // Δh₀, positive for a compressor
+		const hasWork = Math.abs(dh) > 1e-9 * Uref * Uref;
+		const axial = Math.abs(Ue - Ui) <= 1e-12 * Uref;
 		return {
-			phi1: t1.cx / U,
-			phi2: t2.cx / U,
-			psi: s * dct / U,
-			R: Math.abs(dct) > 1e-9 * U ? (t1.w * t1.w - t2.w * t2.w) / (2 * U * dct) : NaN,
-			Rconst: 1 - (t1.ct + t2.ct) / (2 * U),
-			work: s * U * dct,
+			phi1: t1.cx / Uref,
+			phi2: t2.cx / Uref,
+			psi: s * dh / (Uref * Uref),
+			R: hasWork ? (t1.w * t1.w - t2.w * t2.w + Ue * Ue - Ui * Ui) / (2 * dh) : NaN,
+			// The reaction with constant c_x (c_m), as used by the φ, ψ, R input.
+			Rconst: axial ? 1 - (t1.ct + t2.ct) / (2 * Ui) : hasWork ? 1 - (t2.ct * t2.ct - t1.ct * t1.ct) / (2 * dh) : NaN,
+			work: s * dh,
 			turning: Math.abs(t1.betaS - t2.betaS),
 			deHaller: t2.w / t1.w,
 		};
@@ -185,24 +233,30 @@
 		const ub = bladeSpeed(st);
 		if (ub.err) return { errs: { U: ub.err }, tris: [] };
 		const U = ub.U;
+		let Us = [U, U];
+		if (st.mixed) {
+			const rr = num('rr');
+			if (!(rr > 0)) return { U, Us, tris: [], errs: { flow: 'The radius ratio must be a positive number.' } };
+			Us = st.ref === 1 ? [U / rr, U] : [U, U * rr];
+		}
 		let tris = [];
 		if (st.mode === 'composite' && st.define === 'stage') {
-			const r = solveStage(st, U);
+			const r = solveStage(st, Us);
 			if (r.err) errs.stage = r.err;
 			else tris = r.tris;
 		} else {
 			const n = st.mode === 'composite' ? 2 : 1;
 			for (let i = 0; i < n; i++) {
-				const r = solveStation(i, st, U);
+				const r = solveStation(i, st, Us[i]);
 				if (r.err) errs[i] = r.err;
 				else tris[i] = r.tri;
 			}
 		}
-		if (Object.keys(errs).length) return { U, tris, errs };
-		if (st.span !== 'hmt') return { U, tris, errs, sets: [{ name: null, k: 1, tris }] };
+		if (Object.keys(errs).length) return { U, Us, tris, errs };
+		if (st.span !== 'hmt' || st.mixed) return { U, Us, tris, errs, sets: [{ name: null, k: 1, tris }] };
 		const r = spanSets(tris, st);
 		if (r.err) errs.span = r.err;
-		return { U, tris, errs, sets: r.sets };
+		return { U, Us, tris, errs, sets: r.sets };
 	}
 
 	// Triangles at the tip, mean and hub radii from the mean-radius triangles, with a mean radius halfway between
@@ -273,14 +327,14 @@
 		const L = esc(label);
 		const sub = (s) => '<sub>' + s + '</sub>';
 		let h = {
-			cx: '<i>c</i>' + sub('x' + L),
+			cx: '<i>c</i>' + sub((st.mixed ? 'm' : 'x') + L),
 			ct: '<i>c</i>' + sub('θ' + L),
 			c: '<i>c</i>' + sub(L),
 			w: '<i>w</i>' + sub(L),
 			alpha: '<i>α</i>' + sub(L),
 			beta: '<i>β</i>' + sub(L),
 		}[q];
-		if (VEL[q] && st.scale === 'nondim') h += ' / <i>U</i>';
+		if (VEL[q] && st.scale === 'nondim') h += ' / <i>U</i>' + (st.mixed ? sub(esc(st.labels[st.ref])) : '');
 		return h;
 	}
 
@@ -296,9 +350,22 @@
 			station1: comp && st.define === 'stations',
 			udirect: st.uin === 'direct',
 			urpm: st.uin === 'rpm',
-			span: st.span === 'hmt',
+			span: st.span === 'hmt' && !st.mixed,
+			mixed: st.mixed,
+			axialpath: !st.mixed, // hub, mean & tip is for axial machines only
 		};
-		$('lU').innerHTML = flags.span ? '<i>U</i> at mean' : '<i>U</i>';
+		const lab = st.labels.map(esc);
+		const refAt = ' at ' + (st.ref ? 'exit' : 'inlet');
+		$('lU').innerHTML = flags.span ? '<i>U</i> at mean' : st.mixed ? '<i>U</i><sub>' + lab[st.ref] + '</sub>' + refAt : '<i>U</i>';
+		$('lr').innerHTML = st.mixed ? '<i>r</i><sub>' + lab[st.ref] + '</sub>' + refAt : 'Mean radius';
+		$('urr').innerHTML = '<i>r</i><sub>' + lab[1] + '</sub> / <i>r</i><sub>' + lab[0] + '</sub>';
+		$('mixed-note').innerHTML = 'Rotor exit radius over inlet radius, so <i>U</i><sub>' + lab[1] + '</sub> = <i>U</i><sub>' + lab[0] +
+			'</sub> <i>r</i><sub>' + lab[1] + '</sub> / <i>r</i><sub>' + lab[0] + '</sub>. φ, ψ' + (st.scale === 'nondim' ? ' and the velocities' : '') +
+			' are based on <i>U</i><sub>' + lab[st.ref] + '</sub>, the blade speed at rotor ' + (st.ref ? 'exit' : 'inlet') + '.';
+		$('layout').options[0].textContent = st.mixed ? 'Side by side' : 'Common base (U)';
+		root.querySelectorAll('select[id^="vt-def-"] option').forEach((o) => {
+			o.textContent = o.textContent.replace(/c[ₓₘ]/g, st.mixed ? 'cₘ' : 'cₓ');
+		});
 		root.querySelectorAll('[data-show]').forEach((el) => {
 			el.hidden = !el.dataset.show.split(' ').every((f) => flags[f]);
 		});
@@ -327,7 +394,7 @@
 		const p = stageParams(tris[0], tris[1], st);
 		$('phi').value = String(+((p.phi1 + p.phi2) / 2).toFixed(4));
 		$('psi').value = String(+p.psi.toFixed(4));
-		$('R').value = String(+p.Rconst.toFixed(4));
+		if (isFinite(p.Rconst)) $('R').value = String(+p.Rconst.toFixed(4));
 	}
 
 	// Multiply the velocity inputs of both stations by k (unit or scale change).
@@ -403,13 +470,30 @@
 		}
 		setRadio('mode', 'composite');
 		setRadio('machine', ex.machine);
+		const labels = ex.machine === 'turbine' ? ['2', '3'] : ['1', '2'];
+		$('lab-0').value = labels[0];
+		$('lab-1').value = labels[1];
+		if (ex.stations) {
+			// Mixed flow, each triangle typed in. Velocities are fractions of the reference U.
+			setRadio('flow', 'mixed');
+			$('rr').value = ex.rr;
+			$('define').value = 'stations';
+			const st = state();
+			const ub = st.scale === 'dim' ? bladeSpeed(st) : { U: 1 };
+			const k = ub.err ? 1 : ub.U;
+			const val = (q, x) => String(+(VEL[q] ? x * k : q === 'beta' && st.conv !== 'dixon' ? -x : x).toFixed(VEL[q] && st.scale === 'dim' ? 2 : 4));
+			ex.stations.forEach(([def, a, b], i) => {
+				$('def-' + i).value = def;
+				$('a-' + i).value = val(DEFS[def][0], a);
+				$('b-' + i).value = val(DEFS[def][1], b);
+			});
+			return;
+		}
+		setRadio('flow', 'axial');
 		$('define').value = 'stage';
 		$('phi').value = ex.phi;
 		$('psi').value = ex.psi;
 		$('R').value = ex.R;
-		const labels = ex.machine === 'turbine' ? ['2', '3'] : ['1', '2'];
-		$('lab-0').value = labels[0];
-		$('lab-1').value = labels[1];
 		if (ex.span) {
 			setRadio('span', 'hmt');
 			$('htr').value = '0.6';
@@ -482,29 +566,36 @@
 
 	// The blade-speed vector, with its arrowhead in the middle like the textbook figures.
 	function midArrow(g, a, b, color, width) {
+		if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 2) return;
+		el('line', { x1: r1(a[0]), y1: r1(a[1]), x2: r1(b[0]), y2: r1(b[1]), stroke: color, 'stroke-width': width, 'stroke-linecap': 'round' }, g);
+		midHead(g, a, b, color);
+	}
+
+	function midHead(g, a, b, color) {
 		const dx = b[0] - a[0];
 		const dy = b[1] - a[1];
 		const len = Math.hypot(dx, dy);
 		if (len < 2) return;
 		const ux = dx / len;
 		const uy = dy / len;
-		el('line', { x1: r1(a[0]), y1: r1(a[1]), x2: r1(b[0]), y2: r1(b[1]), stroke: color, 'stroke-width': width, 'stroke-linecap': 'round' }, g);
 		const ah = Math.min(15, len * 0.3);
 		const tip = [(a[0] + b[0]) / 2 + ux * ah / 2, (a[1] + b[1]) / 2 + uy * ah / 2];
 		el('path', { d: head(tip, ux, uy, ah, ah * 0.4), fill: color }, g);
 	}
 
-	// Dimension line from a to b (px) with end ticks; label centred beside it.
-	function dimension(g, a, b, parts, color, vertical) {
+	// Dimension line from a to b (px) with end ticks; label centred beside it (left of a vertical one, or right if `right`).
+	function dimension(g, a, b, parts, color, vertical, right) {
 		const t = 5;
 		const d = vertical
 			? 'M' + r1(a[0] - t) + ',' + r1(a[1]) + 'h' + 2 * t + 'M' + r1(b[0] - t) + ',' + r1(b[1]) + 'h' + 2 * t
 			: 'M' + r1(a[0]) + ',' + r1(a[1] - t) + 'v' + 2 * t + 'M' + r1(b[0]) + ',' + r1(b[1] - t) + 'v' + 2 * t;
-		el('path', { d: d + 'M' + r1(a[0]) + ',' + r1(a[1]) + 'L' + r1(b[0]) + ',' + r1(b[1]), stroke: color, 'stroke-width': 1.3, fill: 'none' }, g);
+		const path = el('path', { d: d + 'M' + r1(a[0]) + ',' + r1(a[1]) + 'L' + r1(b[0]) + ',' + r1(b[1]), stroke: color, 'stroke-width': 1.3, fill: 'none' }, g);
 		const mx = (a[0] + b[0]) / 2;
 		const my = (a[1] + b[1]) / 2;
-		if (vertical) mtext(g, mx - 11, my, parts, { size: 14, color, rotate: -90 });
-		else mtext(g, mx, my - 12, parts, { size: 14, color });
+		const text = vertical
+			? mtext(g, mx + (right ? 11 : -11), my, parts, { size: 14, color, rotate: -90 })
+			: mtext(g, mx, my - 12, parts, { size: 14, color });
+		return { path, text };
 	}
 
 	function extension(g, a, b) {
@@ -558,8 +649,11 @@
 		const dim = st.scale === 'dim';
 		const { angles, values, dims, grid } = st.show;
 		const unit = UNITS[st.units].vel;
-		// Non-dimensional values are fractions of U (of the mean-radius U when several radii are shown).
-		const uRef = span ? [['U', 'i'], ['m', 'sub']] : [['U', 'i']];
+		const mixed = st.mixed;
+		const side = mixed && layout === 'base'; // mixed flow: U₁ ≠ U₂, so each triangle stands on its own base
+		// Non-dimensional values are fractions of U (of the mean-radius U when several radii are shown, of the
+		// reference U in mixed flow).
+		const uRef = span ? [['U', 'i'], ['m', 'sub']] : mixed ? [['U', 'i'], [L[st.ref], 'sub']] : [['U', 'i']];
 		// "= 150.0 m/s" or "= 0.500 U" after a symbol, when values are shown
 		const valParts = (v) => (!values ? [] : dim ? [[' = ' + fmt(v, 1) + ' ' + unit, '']] : [[' = ' + fmt(v, 3) + ' ', '']].concat(uRef));
 		// Treat cₓ as equal within 0.1% (typed angles are rounded, so a "constant cₓ" stage can differ in the 4th digit).
@@ -569,28 +663,41 @@
 		const geo = sets.map((set) => set.tris.map((t) => (layout === 'base'
 			? { A: [t.U - t.ct, -t.cx], C: [t.U, 0], W: [0, 0] }
 			: { A: [0, 0], C: [t.ct, t.cx], W: [t.wt, t.cx] })));
-		const xs = geo.flat().flatMap((g) => [g.A[0], g.C[0], g.W[0]]);
-		const x0 = Math.min(...xs);
-		const x1 = Math.max(...xs);
 		const yr = geo.map((G) => {
 			const ys = G.flatMap((g) => [g.A[1], g.C[1], g.W[1]]);
 			return [Math.min(...ys), Math.max(...ys)];
 		});
-		const nCx = !dims ? 0 : comp && sets.some((set) => !sameCx(set.tris)) ? 2 : 1;
+		const nCx = !dims ? 0 : side ? 1 : comp && sets.some((set) => !sameCx(set.tris)) ? 2 : 1;
 
 		// Canvas width follows the space on the page (so text stays readable on phones); margins leave room for labels.
 		const W = Math.round(Math.max(560, Math.min(960, fig.clientWidth || 960)));
 		const m = {
 			l: 48 + nCx * 34 + (values ? 24 : 0),
-			r: 48 + (values ? 40 : 0),
-			t: 28 + (dims && layout === 'base' ? (comp ? 42 : 66) : 0),
-			b: 46 + (layout === 'apex' ? 22 : 0) + (dims && layout === 'apex' && comp ? 44 : 0),
+			r: 48 + (values ? 40 : 0) + (side && dims ? 34 : 0),
+			t: 28 + (dims && layout === 'base' ? (comp && !side ? 42 : 66) : 0),
+			b: 46 + (layout === 'apex' ? 22 : 0) + (dims && layout === 'apex' && comp ? (mixed ? 72 : 44) : 0),
 		};
-		const dw = Math.max(x1 - x0, 1e-9);
 		const dhs = yr.map(([a, b]) => Math.max(b - a, 1e-9));
 		const dhSum = dhs.reduce((a, b) => a + b, 0);
 		const aw = W - m.l - m.r;
-		const s = Math.min(aw / dw, (span ? 600 : 620 - m.t - m.b) / dhSum);
+		const sMaxH = (span ? 600 : 620 - m.t - m.b) / dhSum;
+		let s;
+		if (side) {
+			// Scale both triangles to fit with a fixed gap (px) between them for their labels, then move the exit
+			// triangle to the right of the inlet one.
+			const xr = (g) => [Math.min(g.A[0], g.C[0], g.W[0]), Math.max(g.A[0], g.C[0], g.W[0])];
+			const [e0, e1] = [xr(geo[0][0]), xr(geo[0][1])];
+			const gap = W * (values ? 0.16 : 0.12);
+			s = Math.min((aw - gap) / Math.max(e0[1] - e0[0] + e1[1] - e1[0], 1e-9), sMaxH);
+			const shift = e0[1] - e1[0] + gap / s;
+			const g1 = geo[0][1];
+			['A', 'C', 'W'].forEach((k) => { g1[k] = [g1[k][0] + shift, g1[k][1]]; });
+		}
+		const xs = geo.flat().flatMap((g) => [g.A[0], g.C[0], g.W[0]]);
+		const x0 = Math.min(...xs);
+		const x1 = Math.max(...xs);
+		const dw = Math.max(x1 - x0, 1e-9);
+		if (!side) s = Math.min(aw / dw, sMaxH);
 		const ox = m.l + (aw - dw * s) / 2 - x0 * s;
 
 		// Draw first, then stack the panels and fit the view box to what was actually drawn (labels included).
@@ -646,20 +753,40 @@
 				block(p.A, p.C, 30);
 			});
 
-			// Blade speed: one shared base, or one per triangle when they share the apex.
-			const bases = layout === 'base' ? [[PX[0].W, PX[0].C]] : PX.map((p) => [p.W, p.C]);
-			bases.forEach(([a, b]) => {
-				midArrow(gVec, a, b, INK, 2.75);
-				block(a, b, 30);
-			});
-			const uParts = [['U', 'i']].concat(dim || span ? valParts(U) : []);
-			const uSpots = layout === 'apex' && sameCx(tris)
-				? [[(Math.min(PX[0].W[0], PX[1].W[0]) + Math.max(PX[0].C[0], PX[1].C[0])) / 2, PX[0].C[1]]]
-				: bases.map(([a, b]) => [(a[0] + b[0]) / 2, Math.max(a[1], b[1])]);
-			uSpots.forEach(([x, y]) => {
-				const bb = mtext(gTxt, x, y + 22, uParts, { size: 16, weight: 600 }).getBBox();
-				placed.push([bb.x, bb.y, bb.width, bb.height]);
-			});
+			// Blade speed: one shared base, or one per triangle when they share the apex (or differ, in mixed flow).
+			const bases = layout === 'base' && !mixed ? [[PX[0].W, PX[0].C]] : PX.map((p) => [p.W, p.C]);
+			if (mixed) {
+				// U₁ and U₂ differ: each gets its own name, and in the shared-apex layout its station colour. The longer
+				// one is drawn first so a shorter one on the same line (equal c_m) stays visible on top of it, and both
+				// arrowheads go on top of both lines.
+				const uCol = (i) => (side ? INK : COLORS[i]);
+				const len = (i) => Math.abs(bases[i][1][0] - bases[i][0][0]);
+				const order = [0, 1].sort((i, j) => len(j) - len(i));
+				order.forEach((i) => {
+					const [a, b] = bases[i];
+					if (Math.hypot(b[0] - a[0], b[1] - a[1]) >= 2) {
+						el('line', { x1: r1(a[0]), y1: r1(a[1]), x2: r1(b[0]), y2: r1(b[1]), stroke: uCol(i), 'stroke-width': 2.75, 'stroke-linecap': 'round' }, gVec);
+					}
+					block(a, b, 30);
+				});
+				order.forEach((i) => midHead(gVec, bases[i][0], bases[i][1], uCol(i)));
+				// In non-dimensional mode the reference U is 1 by definition, so only the other one gets a value.
+				order.forEach((i) => placeLabel([['U', 'i'], [L[i], 'sub']].concat(dim || i !== st.ref ? valParts(tris[i].U) : []),
+					{ size: 16, weight: 600, color: uCol(i) }, baseSpots(bases[i][0], bases[i][1])));
+			} else {
+				bases.forEach(([a, b]) => {
+					midArrow(gVec, a, b, INK, 2.75);
+					block(a, b, 30);
+				});
+				const uParts = [['U', 'i']].concat(dim || span ? valParts(U) : []);
+				const uSpots = layout === 'apex' && sameCx(tris)
+					? [[(Math.min(PX[0].W[0], PX[1].W[0]) + Math.max(PX[0].C[0], PX[1].C[0])) / 2, PX[0].C[1]]]
+					: bases.map(([a, b]) => [(a[0] + b[0]) / 2, Math.max(a[1], b[1])]);
+				uSpots.forEach(([x, y]) => {
+					const bb = mtext(gTxt, x, y + 22, uParts, { size: 16, weight: 600 }).getBBox();
+					placed.push([bb.x, bb.y, bb.width, bb.height]);
+				});
+			}
 
 			// Axial reference line at each apex and the α, β arcs (separate radii per triangle when they share the apex).
 			const marks = [];
@@ -722,17 +849,52 @@
 
 			// Dimension lines go outside B, the box around the triangles and their labels.
 			function drawDimensions(B) {
-				// Axial velocity: one dimension if both triangles have the same cₓ, otherwise one each.
+				const xm = mixed ? 'm' : 'x';
+				if (side) {
+					// Mixed flow, side by side: each triangle gets its own c_m (on its outer side) and swirl dimensions.
+					PX.forEach((p, i) => {
+						const right = i === 1;
+						const x = right ? B.x + B.width + 16 : B.x - 16;
+						const foot = right ? p.C : p.W; // outer end of the base
+						const e = right ? 4 : -4;
+						extension(gDim, p.A, [x + e, p.A[1]]);
+						extension(gDim, foot, [x + e, foot[1]]);
+						dimension(gDim, [x, p.A[1]], [x, foot[1]], [['c', 'i'], ['m' + L[i], 'sub']].concat(valParts(tris[i].cx)), COLORS[i], true, right);
+						swirlDims(i, B);
+					});
+					return;
+				}
+
+				// Axial (meridional) velocity: one dimension if both triangles have the same value, otherwise one each.
 				const cxList = comp && !sameCx(tris) ? [0, 1] : [0];
 				cxList.forEach((i, k) => {
 					const p = PX[i];
 					const x = B.x - 16 - 34 * k;
 					const col = cxList.length > 1 ? COLORS[i] : MUTED;
-					const parts = [['c', 'i'], ['x' + (cxList.length > 1 || !comp ? L[i] : ''), 'sub']].concat(valParts(tris[i].cx));
+					const parts = [['c', 'i'], [xm + (cxList.length > 1 || !comp ? L[i] : ''), 'sub']].concat(valParts(tris[i].cx));
 					extension(gDim, p.A, [x - 4, p.A[1]]);
 					extension(gDim, p.W, [x - 4, p.W[1]]); // the w tip is the left end of the base
 					dimension(gDim, [x, p.A[1]], [x, p.W[1]], parts, col, true);
 				});
+
+				if (comp && mixed) {
+					// Shared apex, mixed flow: the swirl of each absolute velocity, measured from the apex, below the
+					// figure (the work is U c_θ at exit minus U c_θ at inlet, so Δc_θ alone isn't the work).
+					const A = PX[0].A;
+					let y = B.y + B.height + 22;
+					let yLast = null;
+					[0, 1].forEach((i) => {
+						const t = tris[i];
+						const C = PX[i].C;
+						if (Math.abs(t.ct) * s < 3) return;
+						extension(gDim, C, [C[0], y + 4]);
+						dimension(gDim, [Math.min(A[0], C[0]), y], [Math.max(A[0], C[0]), y], [['c', 'i'], ['θ' + L[i], 'sub']].concat(valParts(Math.abs(t.ct))), COLORS[i], false);
+						yLast = y;
+						y += 34;
+					});
+					if (yLast !== null) extension(gDim, A, [A[0], yLast + 4]);
+					return;
+				}
 
 				if (comp) {
 					// Change in swirl between the two triangles: between the apexes, or between the c tips.
@@ -749,21 +911,31 @@
 					return;
 				}
 
-				// Single triangle: swirl components of c and w, above the apex.
-				const t = tris[0];
-				const { A, C } = PX[0];
-				const Wt = PX[0].W;
+				swirlDims(0, B);
+			}
+
+			// Swirl components of c and w for triangle i, above its apex (single triangle, or mixed flow side by side).
+			function swirlDims(i, B) {
+				const t = tris[i];
+				const { A, C } = PX[i];
+				const Wt = PX[i].W;
 				const ya = Math.min(A[1] - 24, B.y - 12);
-				const yb = t.ct >= 0 && t.ct <= U ? ya : ya - 28; // second row when the two spans overlap
+				let yb = t.ct >= 0 && t.ct <= t.U ? ya : ya - 28; // second row when the two spans overlap
+				const span = (P, y, name, v) => (Math.abs(v) * s < 3 ? null
+					: dimension(gDim, [Math.min(A[0], P[0]), y], [Math.max(A[0], P[0]), y], [[name, 'i'], ['θ' + L[i], 'sub']].concat(valParts(Math.abs(v))), COLORS[i], false));
+				const dc = span(C, ya, 'c', t.ct);
+				let dw = span(Wt, yb, 'w', t.wt);
+				// ...or when their labels collide (a short span can have a label wider than itself).
+				const box = (n) => { const b = n.getBBox(); return [b.x, b.y, b.width, b.height]; };
+				if (dc && dw && yb === ya && rectsOverlap(box(dc.text), box(dw.text))) {
+					dw.path.remove();
+					dw.text.remove();
+					yb = ya - 28;
+					dw = span(Wt, yb, 'w', t.wt);
+				}
 				extension(gDim, A, [A[0], Math.min(ya, yb) - 4]);
 				extension(gDim, C, [C[0], ya - 4]);
 				extension(gDim, Wt, [Wt[0], yb - 4]);
-				if (Math.abs(t.ct) * s >= 3) {
-					dimension(gDim, [Math.min(A[0], C[0]), ya], [Math.max(A[0], C[0]), ya], [['c', 'i'], ['θ' + L[0], 'sub']].concat(valParts(Math.abs(t.ct))), COLORS[0], false);
-				}
-				if (Math.abs(t.wt) * s >= 3) {
-					dimension(gDim, [Math.min(A[0], Wt[0]), yb], [Math.max(A[0], Wt[0]), yb], [['w', 'i'], ['θ' + L[0], 'sub']].concat(valParts(Math.abs(t.wt))), COLORS[0], false);
-				}
 			}
 		}
 
@@ -779,6 +951,20 @@
 						out.push({ x: A[0] + (r + gap + ext) * ux, y: A[1] + (r + gap + ext) * uy, pen: Math.abs(d) * 0.06 + gap * 0.1 });
 					});
 				}
+				return out;
+			};
+		}
+
+		// Candidate centres below a blade-speed vector a→b, nearest its middle first.
+		function baseSpots(a, b) {
+			return () => {
+				const out = [];
+				const y = Math.max(a[1], b[1]);
+				[0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8].forEach((f) => {
+					[22, 42, 62].forEach((off) => {
+						out.push({ x: a[0] + (b[0] - a[0]) * f, y: y + off, pen: Math.abs(f - 0.5) * 8 + (off - 22) * 0.3 });
+					});
+				});
 				return out;
 			};
 		}
@@ -864,22 +1050,27 @@
 		const a = (x) => fmt(x, 1) + '°';
 		const sub = (s) => '<sub>' + s + '</sub>';
 		const cell = (x, warn) => '<td' + (warn ? ' class="is-warn"' : '') + '>' + x + '</td>';
+		const mixed = st.mixed && comp;
+		const xm = mixed ? 'm' : 'x';
+		const showU = span || mixed;
+		const uRef = '<i>U</i>' + (mixed ? sub(L[st.ref]) : '');
 
 		// Velocities and angles of every triangle.
-		const heads = (span ? ['<i>U</i>'] : []).concat(['<i>c</i>' + sub('x'), '<i>c</i>' + sub('θ'), '<i>c</i>', '<i>α</i>', '<i>w</i>' + sub('θ'), '<i>w</i>', '<i>β</i>']);
+		const heads = (showU ? ['<i>U</i>'] : []).concat(['<i>c</i>' + sub(xm), '<i>c</i>' + sub('θ'), '<i>c</i>', '<i>α</i>', '<i>w</i>' + sub('θ'), '<i>w</i>', '<i>β</i>']);
 		let h = '<div class="vt-table-wrap"><table class="vt-table"><thead><tr><th>' + (span ? 'Radius' : 'Station') + '</th>' +
 			heads.map((x) => '<th>' + x + '</th>').join('') + '</tr></thead><tbody>';
 		sets.forEach((set, k) => {
 			set.tris.forEach((t, i) => {
 				const where = span ? set.name + ' · ' : comp ? (i ? 'Rotor exit' : 'Rotor inlet') + ' · ' : '';
 				h += '<tr' + (span && k > 0 && i === 0 ? ' class="vt-group-start"' : '') + '><td><span class="vt-swatch" style="background:' + COLORS[i] + '"></span>' + where + L[i] + '</td>' +
-					(span ? cell(v(t.U)) : '') +
+					(showU ? cell(v(t.U)) : '') +
 					[v(t.cx), v(t.ct), v(t.c), a(t.alpha), v(bs * t.wt), v(t.w), a(bs * t.betaS)].map((x) => cell(x)).join('') + '</tr>';
 			});
 		});
 		h += '</tbody></table></div>';
-		h += '<p class="vt-note">' + (dim ? 'Velocities in ' + u.vel + '.' : 'Velocities as fractions of <i>U</i>' + (span ? ' at the mean radius.' : '.')) +
-			' Angles from the axial direction; ' +
+		h += '<p class="vt-note">' + (dim ? 'Velocities in ' + u.vel + '.'
+			: 'Velocities as fractions of ' + uRef + (span ? ' at the mean radius.' : mixed ? ', the blade speed at rotor ' + (st.ref ? 'exit.' : 'inlet.') : '.')) +
+			' Angles from the ' + (mixed ? 'meridional' : 'axial') + ' direction; ' +
 			(bs < 0 ? '<i>c</i><sub>θ</sub> and α positive along <i>U</i>, <i>w</i><sub>θ</sub> and β positive against <i>U</i>.'
 				: 'all swirl components and angles positive along <i>U</i>.') + '</p>';
 
@@ -912,20 +1103,29 @@
 		if (comp) {
 			const p = stageParams(sets[0].tris[0], sets[0].tris[1], st);
 			const sameCx = Math.abs(p.phi1 - p.phi2) <= 1e-3 * Math.max(p.phi1, p.phi2);
-			stat('Flow coefficient φ', sameCx ? fmt(p.phi1, 3) : fmt(p.phi1, 3) + ' → ' + fmt(p.phi2, 3), '<i>c</i><sub>x</sub> / <i>U</i>');
-			stat('Stage loading ψ', fmt(p.psi, 3), 'Δ<i>h</i><sub>0</sub> / <i>U</i>²' + (p.psi < 0 ? ': negative, check the machine type' : ''), p.psi < 0);
+			stat('Flow coefficient φ', sameCx ? fmt(p.phi1, 3) : fmt(p.phi1, 3) + ' → ' + fmt(p.phi2, 3), '<i>c</i>' + sub(xm) + ' / ' + uRef);
+			stat('Stage loading ψ', fmt(p.psi, 3), 'Δ<i>h</i><sub>0</sub> / ' + uRef + '²' + (p.psi < 0 ? ': negative, check the machine type' : ''), p.psi < 0);
 			const Rok = isFinite(p.R);
 			stat('Reaction <i>R</i>', Rok ? fmt(p.R, 3) : '—', Rok ? (p.R < 0 || p.R > 1 ? 'outside 0 to 1' : 'repeating stage') : 'no work done', Rok && (p.R < 0 || p.R > 1));
-			if (dim) stat(turbine ? 'Work output' : 'Work input', fmt(p.work * u.perWork, 2) + ' ' + u.work, '<i>U</i> Δ<i>c</i><sub>θ</sub>');
+			// Euler work: U Δc_θ, or U c_θ at exit minus at inlet (reversed for a turbine) in mixed flow.
+			const uct = (i) => '<i>U</i>' + sub(L[i]) + '<i>c</i>' + sub('θ' + L[i]);
+			const workNote = !mixed ? '<i>U</i> Δ<i>c</i><sub>θ</sub>' : turbine ? uct(0) + ' − ' + uct(1) : uct(1) + ' − ' + uct(0);
+			if (dim) stat(turbine ? 'Work output' : 'Work input', fmt(p.work * u.perWork, 2) + ' ' + u.work, workNote);
 			stat('Rotor turning', fmt(p.turning, 1) + '°', '|β<sub>' + L[0] + '</sub> − β<sub>' + L[1] + '</sub>|');
+			// The de Haller limit is an axial-compressor rule; in mixed flow the centrifugal term does part of the
+			// diffusion, so the ratio is shown without a warning.
 			const dh = p.deHaller;
-			stat(turbine ? 'Velocity ratio' : 'de Haller', fmt(dh, 3),
-				'<i>w</i><sub>' + L[1] + '</sub> / <i>w</i><sub>' + L[0] + '</sub>' + (!turbine && dh < 0.72 ? ': below 0.72' : ''), !turbine && dh < 0.72);
+			const dhWarn = !turbine && !mixed && dh < 0.72;
+			stat(turbine || mixed ? 'Velocity ratio' : 'de Haller', fmt(dh, 3),
+				'<i>w</i><sub>' + L[1] + '</sub> / <i>w</i><sub>' + L[0] + '</sub>' + (dhWarn ? ': below 0.72' : ''), dhWarn);
 		} else {
 			const t = sets[0].tris[0];
 			stat('Flow coefficient φ', fmt(t.cx / t.U, 3), '<i>c</i><sub>x</sub> / <i>U</i>');
 		}
-		if (dim) stat('Blade speed <i>U</i>', fmt(sets[0].tris[0].U, 1), u.vel);
+		if (dim && mixed) {
+			const [t0, t1] = sets[0].tris;
+			stat('Blade speed <i>U</i>', fmt(t0.U, 1) + ' → ' + fmt(t1.U, 1), u.vel + ', rotor inlet → exit');
+		} else if (dim) stat('Blade speed <i>U</i>', fmt(sets[0].tris[0].U, 1), u.vel);
 
 		h += '<dl class="vt-stats">' + stats.map((x) =>
 			'<div class="vt-stat' + (x.warn ? ' is-warn' : '') + '"><dt>' + x.label + '</dt><dd>' + x.value + '<small>' + x.note + '</small></dd></div>'
@@ -946,13 +1146,19 @@
 		$('err-0').textContent = res.errs[0] || '';
 		$('err-1').textContent = res.errs[1] || '';
 		$('err-span').textContent = res.errs.span || '';
+		$('err-flow').textContent = res.errs.flow || '';
 		root.querySelectorAll('.vt-field').forEach((f) => f.classList.remove('is-error'));
 		[0, 1].forEach((i) => {
 			if (res.errs[i]) ['a', 'b'].forEach((k) => $(k + '-' + i).parentNode.classList.add('is-error'));
 		});
 		if (res.errs.span) $('htr').parentNode.classList.add('is-error');
+		if (res.errs.flow) $('rr').parentNode.classList.add('is-error');
 		if (st.scale === 'dim' && st.uin === 'rpm') {
-			$('Uout').textContent = res.U ? 'U = ' + fmt(res.U, 1) + ' ' + UNITS[st.units].vel + (st.span === 'hmt' ? ' at the mean radius' : '') : '';
+			const unit = ' ' + UNITS[st.units].vel;
+			const lab = st.labels.map(esc);
+			$('Uout').innerHTML = !res.U ? ''
+				: st.mixed && !res.errs.flow ? res.Us.map((x, i) => '<i>U</i><sub>' + lab[i] + '</sub> = ' + fmt(x, 1) + unit).join(' · ')
+				: '<i>U</i> = ' + fmt(res.U, 1) + unit + (st.span === 'hmt' && !st.mixed ? ' at the mean radius' : '');
 		}
 
 		const ok = Object.keys(res.errs).length === 0;

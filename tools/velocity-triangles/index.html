@@ -162,6 +162,9 @@
           <option value="turb-r50">Turbine stage, R = 50%</option>
           <option value="turb-r0">Turbine stage, impulse (R = 0)</option>
           <option value="comp-fv">Free-vortex compressor: hub, mean, tip</option>
+          <option value="mf-comp">Mixed-flow compressor</option>
+          <option value="cf-comp">Centrifugal compressor (radial exit)</option>
+          <option value="rad-turb">Radial-inflow turbine</option>
           <option value="single">Single: axial inflow to a rotor</option>
         </select>
       </div>
@@ -173,6 +176,16 @@
         <label><input type="radio" name="machine" value="compressor" data-key="machine" checked><span>Compressor</span></label>
         <label><input type="radio" name="machine" value="turbine" data-key="machine"><span>Turbine</span></label>
       </div>
+      <div class="vt-seg" role="radiogroup" aria-label="Flow path">
+        <label><input type="radio" name="flow" value="axial" data-key="flow" checked><span>Axial</span></label>
+        <label><input type="radio" name="flow" value="mixed" data-key="flow"><span>Mixed flow</span></label>
+      </div>
+      <div class="vt-row" data-show="mixed">
+        <label for="vt-rr">Radius ratio</label>
+        <div class="vt-field"><input id="vt-rr" data-key="rr" type="number" step="0.05" min="0" inputmode="decimal" value="1.5"><span class="vt-unit" id="vt-urr"></span></div>
+      </div>
+      <p class="vt-note" id="vt-mixed-note" data-show="mixed"></p>
+      <p class="vt-error" id="vt-err-flow" role="alert"></p>
       <div class="vt-row">
         <label for="vt-define">Define by</label>
         <select id="vt-define" data-key="define">
@@ -182,7 +195,7 @@
       </div>
     </section>
 
-    <section class="vt-group">
+    <section class="vt-group" data-show="axialpath">
       <h3>Radii</h3>
       <div class="vt-seg" role="radiogroup" aria-label="Radii">
         <label><input type="radio" name="span" value="mean" data-key="span" checked><span>Mean line</span></label>
@@ -221,7 +234,7 @@
         <div class="vt-field"><input id="vt-N" data-key="N" type="number" step="100" inputmode="decimal" value="12000"><span class="vt-unit">rpm</span></div>
       </div>
       <div class="vt-row" data-show="urpm">
-        <label for="vt-r">Mean radius</label>
+        <label for="vt-r" id="vt-lr">Mean radius</label>
         <div class="vt-field"><input id="vt-r" data-key="r" type="number" step="0.01" inputmode="decimal" value="0.24"><span class="vt-unit" data-unit="len">m</span></div>
       </div>
       <p class="vt-readout" id="vt-Uout" data-show="urpm"></p>
@@ -341,7 +354,7 @@
 
 </div>
 
-  <script src="/js/tools/velocity-triangles.min.b3951b743cb9cc72c25c44e53ab566d238e7e12edd49897fd97c74e9c5e51391.js" integrity="sha256-s5UbdDy5zHLCXETlOrVm0jjn4S7dSYl/2Xx06cXlE5E=" crossorigin="anonymous"></script>
+  <script src="/js/tools/velocity-triangles.min.0c9a7f18fc3f1782c811d6de11bf955ad9e74ef85e63ffd02ffa43d7434ba84d.js" integrity="sha256-DJp/GPw/F4LIEdbeEb&#43;VWtnnTvheY//QL/pD10NLqE0=" crossorigin="anonymous"></script>
   <article class="tool-notes prose lg:prose-lg">
     <h2 id="how-to-read-the-plot">How to read the plot</h2>
 <ul>
@@ -354,7 +367,7 @@
 <ul>
 <li>Angles are measured from the axial direction.</li>
 <li>By default α is positive along U and β is positive against U (the usual compressor convention, as in Dixon). Under <em>Display</em>, you can switch to signed angles where α and β are both positive along U.</li>
-<li>U is the same at rotor inlet and exit (axial machine, constant radius).</li>
+<li>In an axial machine U is the same at rotor inlet and exit. Choose <em>Mixed flow</em> under <em>Stage</em> when the radius changes through the rotor (see below).</li>
 </ul>
 <h2 id="stage-parameters">Stage parameters</h2>
 <table>
@@ -383,6 +396,41 @@
       </tr>
   </tbody>
 </table>
+<h2 id="mixed-flow">Mixed flow</h2>
+<p>In a mixed-flow machine the flow moves outward (or inward) as it passes through the rotor, so the rotor inlet and exit sit at different radii and have different blade speeds: U<sub>2</sub> = U<sub>1</sub> r<sub>2</sub> / r<sub>1</sub>. Choose <em>Mixed flow</em> under <em>Stage</em> and enter the radius ratio, rotor exit over rotor inlet: above 1 for a compressor or pump, below 1 for a radial-inflow turbine. Centrifugal compressors and radial turbines work the same way, with c<sub>m</sub> being the radial velocity at a radial inlet or exit.</p>
+<ul>
+<li><strong>Meridional velocity.</strong> The vertical direction is now the meridional direction (along the flow path, in the axial–radial plane), so c<sub>m</sub> replaces c<sub>x</sub> and angles are measured from it.</li>
+<li><strong>Reference blade speed.</strong> The U you type in, the non-dimensional unit and the U in φ and ψ are the blade speed at rotor exit for a compressor and at rotor inlet for a turbine. That&rsquo;s the larger one in most machines, as in Dixon.</li>
+<li><strong>Layout.</strong> Two different U&rsquo;s can&rsquo;t share a base, so <em>Common base</em> becomes <em>Side by side</em>. <em>Common apex</em> still works, with each U in its station&rsquo;s colour and the swirl c<sub>θ</sub> of each triangle dimensioned below.</li>
+<li><strong>Hub, mean &amp; tip</strong> is for axial machines only.</li>
+</ul>
+<table>
+  <thead>
+      <tr>
+          <th>Parameter</th>
+          <th>Mixed flow</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>Work (Euler)</td>
+          <td>Δh<sub>0</sub> = U<sub>2</sub>c<sub>θ2</sub> − U<sub>1</sub>c<sub>θ1</sub> for a compressor (reversed for a turbine)</td>
+      </tr>
+      <tr>
+          <td>Flow coefficient</td>
+          <td>φ = c<sub>m</sub> / U<sub>ref</sub></td>
+      </tr>
+      <tr>
+          <td>Stage loading</td>
+          <td>ψ = Δh<sub>0</sub> / U<sub>ref</sub>²</td>
+      </tr>
+      <tr>
+          <td>Degree of reaction</td>
+          <td>R = [(w<sub>1</sub>² − w<sub>2</sub>²) + (U<sub>2</sub>² − U<sub>1</sub>²)] / 2Δh<sub>0</sub>; the U² term is the static pressure rise from the change in radius</td>
+      </tr>
+  </tbody>
+</table>
+<p>The <em>Stage: φ, ψ, R</em> input assumes constant c<sub>m</sub>, so R = 1 − (c<sub>θ2</sub>² − c<sub>θ1</sub>²) / 2Δh<sub>0</sub>. Because the change in radius already does part of the rotor&rsquo;s work, some low-reaction, low-loading combinations have no solution, and the plotter says so. The de Haller limit of 0.72 is an axial-compressor rule, so in mixed flow w<sub>2</sub>/w<sub>1</sub> is shown without a warning.</p>
 <h2 id="hub-mean-and-tip">Hub, mean and tip</h2>
 <p>Choose <em>Hub, mean &amp; tip</em> under <em>Radii</em> to see how the triangles change along the blade. Everything else on the page sets the triangles at the mean radius, taken halfway between hub and tip: r<sub>m</sub> = (r<sub>h</sub> + r<sub>t</sub>) / 2. The blade speed scales with radius, U = U<sub>m</sub> r / r<sub>m</sub>, and the three radii are drawn at the same scale so you can compare them directly.</p>
 <table>
